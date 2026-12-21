@@ -2,18 +2,28 @@
 
 ====== Versions and revert ======
 
-This sample page does not come with a pre-filled history of edits. To try version history, sign in as an admin, edit this page and save it. Each later save creates another version. To see different account names in the history, make edits while signed in to different DokuWiki accounts. DokuWiki records those accounts; GitHub or terminal Git identities are separate.
+Each time an admin edits and saves a page through DokuWiki, it creates a saved version. This sample page starts with no example history, so follow the steps below to create a real one.
 
-Open the **Versions** tab to see saved versions, with the newest at the top. The list will be short until the page has been edited and saved.
+===== Create a sample history =====
+
+  - Sign in as an admin and choose **Edit** on this page.
+  - Add the sentence ''The garden has three plants.'' Save the page with the edit summary ''Add example''.
+  - Edit the page again and replace that sentence with ''The garden has five plants.'' Save it with the summary ''Update example''.
+  - Open the **Versions** tab. The newer save should appear above the older one.
+  - Compare the two versions: ''three'' was removed and ''five'' was added.
+
+The **edit summary** is the short message entered when saving, such as ''Update example''. The version list also shows the date, editor and size change: a plus means the page grew, and a minus means it became shorter. Editing a page file directly on disk or through Git does not create a DokuWiki version.
 
 ===== Compare =====
 
-Select two saved versions to compare them. Added text is shown in green, deleted text in red.
+Select two saved versions to compare them. Added text is marked in green; deleted text is marked in red.
 
 ===== Revert =====
 
-The **Revert to the previous version** link appears for admins when an older saved version exists. It restores the previous version as a new save, so the existing history is retained.
+For admins, **Revert to the previous version** appears when an older version exists. Reverting saves the older content as a new version, so the existing history is kept.
+
+To see different editor names, make saves while signed in to different DokuWiki accounts. The version list shows DokuWiki accounts, not GitHub or terminal Git identities.
 
 ===== Source =====
 
-The **Source** tab shows the raw wiki text that you edit.
+The **Source** tab shows the wiki text behind the page.

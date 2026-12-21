@@ -2,31 +2,43 @@
 
 ====== Setup and administration ======
 
-===== First start =====
+This page explains how to create the first admin account, sign in and manage a publication.
 
-  - Start the server in the wiki folder with ''php -S localhost:8000''.
-  - Open the home page on the same computer. If no admin exists yet, a line at the top links to the setup page. Create the admin account there.
-  - The setup page works only from this computer and only as long as no admin exists.
+===== Create the first admin account locally =====
 
-===== Log in and the admin panel =====
+For local testing, open a terminal in the project folder. Copy the empty account template once, then start the protected local server:
 
-  - Log in at ''doku.php?do=login''.
-  - The admin panel is at ''admin.php''. It is not linked from the public pages.
-  - The admin bar above the content has: Admin Panel, Edit (on articles) and Logout.
+<code bash>
+cp conf/users.auth.php.dist conf/users.auth.php
+php -d upload_max_filesize=512M -d post_max_size=520M -d max_execution_time=300 -S localhost:8000 -t . router.php
+</code>
 
-===== Writing =====
+Do not run the ''cp'' command again after creating an account; it replaces the local account file.
 
-  - In the admin panel, type a title under **New article** and click it. The editor opens for a page in the root of the wiki.
-  - Save. Every save creates a version. Older versions are under the Versions tab, where an admin can revert.
-  - To delete an article with all its versions, use the delete button under the editor or in the overview.
+Open ''http://localhost:8000/'' on the same computer. When no admin account exists, the home page shows a setup link. Follow it to create the first admin account. The setup form is available only from the computer running the wiki and only until an admin account exists.
 
-===== Media =====
+For a live host, do not enable first-admin setup publicly. Create the account locally and transfer ''conf/users.auth.php'' to the host securely. See the project README's **Publish plainself** section for hosting instructions.
 
-  - Upload files in the Media Manager (admin bar, then Media).
-  - A click on a file opens its media page, with the copyright and licence data an admin can add there.
+===== Sign in and find the admin tools =====
 
-===== Printing and publications =====
+  - Sign in at ''doku.php?do=login''.
+  - Open the admin panel at ''admin.php''. Visitors who are not signed in as admins do not see the admin controls.
+  - The admin bar includes **Admin Panel**, **Edit** on article pages, **Build static site** and **Logout**.
 
-  - **Print** on an article prints that article.
-  - **Create Publication** on an article or on the home page makes a paged publication (A4) from the selected articles.
-  - The publication is laid out with Paged.js. To style it, see the README section "Style your publications".
+===== Write and manage articles =====
+
+  - In the admin panel, enter a title in the **New article title** field and choose **Create new article** to open the editor.
+  - Save the article. Each save through the editor creates a version. Open the **Versions** tab to compare older saves or revert to one. The [[versions-and-revert|Versions and revert]] page has a short example you can try.
+  - To remove an article and its version history, use its delete button in the editor or the overview.
+
+===== Upload and describe media =====
+
+  - Open the Media Manager from the admin panel and upload images, audio or video.
+  - Select a file to open its media page. Admins can add copyright and licence details there.
+
+===== Print or build a publication =====
+
+  - Choose **Print** on an article to print that article.
+  - Choose **Create Publication** on an article or the home page to make an A4 publication from selected articles.
+  - Use the browser's print dialog to print the result or save it as a PDF. For design changes, see the README section **Change the look (CSS and fonts)**.
+  - Choose **Build static site** in the admin panel or admin bar to export a read-only site for visitors.
