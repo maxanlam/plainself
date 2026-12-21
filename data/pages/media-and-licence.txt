@@ -8,6 +8,8 @@ Files are uploaded in the Media Manager. The **Media** tab lists every file with
 
 Click a file name to open its media page. It shows the preview, the file type, the size, the date of the last change, the dimensions of images and the articles that use the file.
 
+On a fresh download, the media page may say ''Nothing was found'' even when an article uses the file. The reference list comes from DokuWiki's local search index. To build or rebuild it, open a terminal in the project folder (the one containing ''bin/'') and run ''php bin/indexer.php -c'', then reload the media page. This only rebuilds the index; it does not change your pages or media.
+
 ===== Copyright =====
 
 If a JPEG file contains a copyright notice in its IPTC data, the media page shows it as Copyright. Other file types cannot store this notice, so the field stays empty for them.

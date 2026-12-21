@@ -2,7 +2,7 @@
 
 ====== Versions and revert ======
 
-Each time an admin edits and saves a page through DokuWiki, it creates a saved version. This sample page starts with no example history, so follow the steps below to create a real one.
+Each time an admin edits and saves a page through DokuWiki, it creates a saved version. If this page shows only one version, that is normal on a fresh download: Git includes the current page, not DokuWiki's local revision archive. Follow the steps below to create a real history by saving the page twice in DokuWiki.
 
 ===== Create a sample history =====
 
