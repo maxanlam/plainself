@@ -4,7 +4,8 @@
  *
  *   php bin/plainself-export.php
  *
- * Writes public/: plain HTML, CSS, media and the paged publication.
+ * By default, writes public/: plain HTML, CSS, media and the paged publication.
+ * The administrator download flow can set PLAINSELF_EXPORT_DIR to use a temporary directory.
  * The output has no PHP, no login and no admin pages.
  * Run it again after every change, then upload only public/.
  */
@@ -19,7 +20,9 @@ require_once DOKU_INC . 'inc/init.php';
 require_once DOKU_INC . 'inc/parserutils.php';
 require_once DOKU_INC . 'lib/tpl/plainself/settings.php';
 
-$outDir  = DOKU_INC . 'public/';
+$outDir  = defined('PLAINSELF_EXPORT_DIR')
+    ? rtrim(PLAINSELF_EXPORT_DIR, '/\\') . DIRECTORY_SEPARATOR
+    : DOKU_INC . 'public/';
 $start   = $conf['start'];
 $pubName = plainself_publication_name();
 $perPage = 6;
@@ -32,7 +35,7 @@ function flat($id)
     return str_replace([':', '/'], '_', $id);
 }
 
-/** write a file below public/ */
+/** write a file below the export directory */
 function put($rel, $data)
 {
     global $outDir;
@@ -46,12 +49,12 @@ function put($rel, $data)
     }
 }
 
-/** delete a folder tree, only inside public/ */
+/** delete an export folder tree */
 function rrmdir($dir)
 {
     $dir = rtrim($dir, DIRECTORY_SEPARATOR);
     if (is_link($dir)) {
-        throw new RuntimeException('Refusing to replace a symlinked public/ directory.');
+        throw new RuntimeException('Refusing to replace a symlinked export directory.');
     }
     if (!is_dir($dir)) return;
     $entries = scandir($dir);
@@ -94,13 +97,14 @@ function cover_of($file)
     return null;
 }
 
-/** copy a media file to public/media/ and return its path there */
+/** copy a media file to the export directory and return its path there */
 function media_copy($id)
 {
+    global $outDir;
     $src = DOKU_INC . 'data/media/' . str_replace(':', '/', $id);
     if (!media_ispublic($id) || !is_file($src)) return '';
     $rel = 'media/' . flat($id);
-    if (!is_file(DOKU_INC . 'public/' . $rel)) {
+    if (!is_file($outDir . $rel)) {
         $contents = file_get_contents($src);
         if ($contents === false) throw new RuntimeException('Could not read media file: ' . $src);
         put($rel, $contents);
@@ -184,9 +188,15 @@ function shell($title, $body, $depth)
 
 // ---------- build ----------
 
-rrmdir($outDir);
-if (!mkdir($outDir, 0755, true) && !is_dir($outDir)) {
-    throw new RuntimeException('Could not create export directory: ' . $outDir);
+if (defined('PLAINSELF_EXPORT_DIR')) {
+    if (!mkdir($outDir, 0755, true)) {
+        throw new RuntimeException('Could not create temporary export directory: ' . $outDir);
+    }
+} else {
+    rrmdir($outDir);
+    if (!mkdir($outDir, 0755, true) && !is_dir($outDir)) {
+        throw new RuntimeException('Could not create export directory: ' . $outDir);
+    }
 }
 
 // assets: stylesheets and scripts used by the static reader and publication
@@ -328,4 +338,4 @@ put('publication.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf
     . '<script src="assets/paged.polyfill.js"></script>'
     . '</head><body>' . $pubBody . '</body></html>');
 
-echo 'Exported ' . count($pages) . " articles, " . count($files) . " media files to public/\n";
+echo 'Exported ' . count($pages) . ' articles, ' . count($files) . ' media files to ' . $outDir . "\n";
