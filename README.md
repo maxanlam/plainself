@@ -234,7 +234,7 @@ Plain Self includes and modifies DokuWiki, licensed under GPL version 2; retain 
 
 DokuWiki remains the engine for accounts, access rules, editing, media and version history. Plain Self adds a publication-focused reader, article ordering, a combined article overview in the admin panel and the Paged.js publication workflow. The custom additions live mainly in `lib/tpl/plainself/`, `wikiadmin/setup.php` and `publication.php`.
 
-The included DokuWiki version is listed in `VERSION` as `2026-07-14d` (“Mort”). This repository does not include a separate DokuWiki README; this `README.md` explains Plain Self. See the [DokuWiki manual](https://www.dokuwiki.org/manual) for upstream documentation.
+The included DokuWiki version is listed in `VERSION` as `2026-07-14d` (“Mort”). This repository does include a separate DokuWiki README, now named `dokuwiki_README` in root; this `README.md` explains Plain Self. See the [DokuWiki manual](https://www.dokuwiki.org/manual) for upstream documentation.
 
 ### Technical notes for maintainers
 
