@@ -141,39 +141,19 @@ Make design changes on a local copy, keep a backup and test them before publishi
 
 If you are comfortable with PHP, edit Plain Self's templates in `lib/tpl/plainself/` to change page structure or add elements. Useful starting points include:
 
-- `main.php` for the reader layout, article views and tabs;
-- `pages/media.php` and `pages/media-detail.php` for media pages;
-- `pages/publication.php` for the live, paginated publication.
+- `lib/tpl/plainself/main.php` for the reader layout, article views and tabs;
+- `lib/tpl/plainself/pages/media.php` and `lib/tpl/plainself/pages/media-detail.php` for media pages;
+- `lib/tpl/plainself/pages/publication.php` for the live, paginated publication.
 
-To add a browser interaction, put its markup in the relevant template and its JavaScript in `lib/tpl/plainself/script.js`. DokuWiki automatically loads that file as part of its JavaScript bundle on pages that use the template. The publication page is separate and loads Paged.js directly, so reader interactions do not automatically run there.
+The reader interactions are in `lib/tpl/plainself/js/plainself.js`, separate from DokuWiki's root `script.js`, and are linked from `main.php` and included in the static reader pages. Use vanilla JavaScript for new interactions. To load an additional JS file on reader pages, add a script link inside the `<head>` in `lib/tpl/plainself/main.php`:
 
-Use buttons for actions, give controls accessible names, and connect them to elements with unique IDs. For example, a template can provide a button and a hidden panel:
-
-```html
-<button type="button" class="js-toggle" aria-expanded="false" aria-controls="extra-info">
-    Show details
-</button>
-<div id="extra-info" hidden>Additional information.</div>
+```php
+<script src="<?php echo tpl_basedir() ?>js/your-script.js" defer></script>
 ```
 
-Then add the interaction to `script.js`:
+For an interaction on one page only, add the script link to that page's PHP template instead. The publication has its own `<head>` in `pages/publication.php`, so a script linked only from `main.php` will not run there.
 
-```javascript
-jQuery(function () {
-    document.querySelectorAll('.js-toggle').forEach(function (button) {
-        var panel = document.getElementById(button.getAttribute('aria-controls'));
-        if (!panel) return;
-
-        button.addEventListener('click', function () {
-            var expanded = button.getAttribute('aria-expanded') === 'true';
-            button.setAttribute('aria-expanded', String(!expanded));
-            panel.hidden = expanded;
-        });
-    });
-});
-```
-
-The script runs on more than one page, so check that an element exists before using it, and use specific classes or data attributes for your own controls. If you add an element or interaction to the live site and also want it in the static export, update `bin/plainself-export.php` too: it renders the static pages separately and copies only the assets listed there. Keep changes local while testing, preserve a backup, and avoid editing DokuWiki core files or `lib/tpl/dokuwiki/`.
+The exporter copies only assets explicitly listed in `bin/plainself-export.php`. Its existing stylesheets and `js/plainself.js` are included when you rebuild; a new CSS or JS file is not. To include a new file in the static site, add it to the export's asset-copy list and link it in the generated HTML there. Test changes locally, keep a backup, and avoid editing DokuWiki core files or `lib/tpl/dokuwiki/`.
 
 ## Publish your site
 

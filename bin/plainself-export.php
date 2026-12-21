@@ -171,6 +171,7 @@ function shell($title, $body, $depth)
         . '<link rel="stylesheet" href="' . $p . 'assets/style.css">'
         . '<link rel="stylesheet" href="' . $p . 'assets/footnotes.css">'
         . '<link rel="stylesheet" href="' . $p . 'assets/print.css" media="print">'
+        . '<script src="' . $p . 'assets/plainself.js" defer></script>'
         . '</head><body><div class="wrap">'
         . '<h1 class="publication-title"><a href="' . $p . 'index.html">' . hsc($pubName) . '</a></h1>'
         . '<header class="top"><nav class="tabstrip">'
@@ -188,9 +189,9 @@ if (!mkdir($outDir, 0755, true) && !is_dir($outDir)) {
     throw new RuntimeException('Could not create export directory: ' . $outDir);
 }
 
-// assets: the same stylesheets and the paged.js library as the live site
+// assets: stylesheets and scripts used by the static reader and publication
 $tpl = DOKU_INC . 'lib/tpl/plainself/';
-foreach (['css/style.css', 'css/footnotes.css', 'css/print.css'] as $f) {
+foreach (['css/style.css', 'css/footnotes.css', 'css/print.css', 'js/plainself.js'] as $f) {
     $contents = file_get_contents($tpl . $f);
     if ($contents === false) throw new RuntimeException('Could not read asset: ' . $tpl . $f);
     put('assets/' . basename($f), $contents);
