@@ -7,22 +7,13 @@ require_once DOKU_INC . 'inc/parserutils.php';
 
 $fragment = !empty($_GET['fragment']);
 
-/** size, dimensions, duration, word count as list of strings */
+/** size, dimensions, word count as list of strings */
 function media_info($m)
 {
     $out = [filesize_h($m['size'])];
     if (in_array($m['ext'], ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'])) {
         $i = @getimagesize($m['file']);
         if ($i) $out[] = $i[0] . '×' . $i[1] . ' px';
-    }
-    if (in_array($m['ext'], ['mp4', 'webm', 'ogv', 'mov', 'mp3', 'ogg', 'oga', 'wav', 'flac', 'm4a'])) {
-        $r = @shell_exec('ffprobe -v error -show_entries format=duration -of csv=p=0 ' . escapeshellarg($m['file']) . ' 2>/dev/null');
-        if ($r !== null && is_numeric(trim($r))) {
-            $s = (int) round((float) trim($r));
-            $out[] = $s >= 3600
-                ? sprintf('%d:%02d:%02d', intdiv($s, 3600), intdiv($s % 3600, 60), $s % 60)
-                : sprintf('%d:%02d', intdiv($s, 60), $s % 60);
-        }
     }
     if (in_array($m['ext'], ['txt', 'md', 'csv', 'tsv']) && $m['size'] < 5 * 1024 * 1024) {
         $out[] = str_word_count((string) file_get_contents($m['file'])) . ' words';

@@ -96,8 +96,6 @@ Choose a web host or Raspberry Pi that supports:
 - Apache with `.htaccess` support, or equivalent rules to protect private files;
 - HTTPS for any site reachable by other people.
 
-`ffmpeg` is optional. It can provide extra media information, such as audio or video duration.
-
 ### Install PHP for local testing
 
 You only need to install PHP on your own computer if you want to test plainself locally. Choose the guide for your operating system:

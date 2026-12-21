@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="./assets/style.css" rel="stylesheet">
+    <title>PiTisseri3: Sun today and Archive</title>
+
+</head>
+
+<body>
+    <div id="top">
+        <h1>PiTisseri3</h1>
+    <nav id="sun-nav">
+
+        <details id="energie-legende">
+            <summary>
+                Solar Energy Mode:
+                <span id="radiation">Loading...</span>
+            </summary>
+            <ul>
+                <li class="optimal">
+                    <span>700+ W/m²<br></span> =
+                    <span class="mode">Optimal</span>
+                </li>
+                <li class="green">
+                    <span>400–699 W/m²<br></span> =<br>
+                    <span class="mode">High</span>
+                </li>
+                <li class="yellow">
+                    <span>150–399 W/m²<br></span> =
+                    <span class="mode">Medium</span>
+                </li>
+                <li class="red">
+                    <span>0–149 W/m²<br></span> =
+                    <span class="mode">Low</span>
+                </li>
+            </ul>
+        </details>
+
+        <small id="updated" hidden></small>
+    </nav>
+    </div>
+
+    <p>
+        Powered by a solar-powered Raspberry Pi 3, this server adjusts its operating mode and processing capacity according to the current hourly solar radiation.
+    </p>
+
+    <section id="infoAndGraph">
+        <div id="sunpath"></div>
+        <p style="padding-top: 0; margin-top: 0;">
+            The graph above displays hourly solar radiation (W/m²) over the last 64 days and today.
+            Time of day is shown on the horizontal axis, radiation intensity on the vertical axis.<br>
+            The <span class="now"></span> indicates the current time, based on the server's local time.
+        </p>
+    </section>
+    <nav id="server-nav">
+        <button id="refresh-archive" type="button">Wiki</button>
+        <button id="refresh-archive" type="button">Media</button>
+        <button id="refresh-archive" type="button">Setup Files</button>
+    </nav>
+    <section id="archive-section">
+
+
+
+        </section>
+        <div id="archive-listViewWrap">
+        <div id="archive-list-section">
+            <h2>View Full Archive:</h2>
+
+            <p id="archive-status">Loading archive...</p>
+            <ul id="archive-list">
+                <li>(preface)</li>
+            </ul>
+
+            <nav id="pagination">
+                <button id="previous-page" type="button" disabled>Previous</button>
+                <span id="page-info"></span>
+                <button id="next-page" type="button" disabled>Next</button>
+            </nav>
+        </div>
+
+        <div id="archive-viewer">
+            <h2>Item viewer:</h2>
+            <h3 id="viewer-title"></h3>
+            <p id="viewer-status">Loading item...</p>
+            <div id="viewer-content"></div>
+            <p id="download-container"></p>
+
+            <details id="legal-details">
+                <summary>Legal</summary>
+                <dl id="metadata"></dl>
+            </details>
+        </div>
+</div>
+    </section>
+    <script>
+        // =========================================
+        // SUN TODAY
+        // =========================================
+
+        const ENERGY_THRESHOLDS = {
+            optimal: 700,
+            green: 400,
+            yellow: 150
+        };
+
+        function getEnergyMode(radiation) {
+            if (!Number.isFinite(radiation)) return "red";
+            if (radiation >= ENERGY_THRESHOLDS.optimal) return "optimal";
+            if (radiation >= ENERGY_THRESHOLDS.green) return "green";
+            if (radiation >= ENERGY_THRESHOLDS.yellow) return "yellow";
+            return "red";
+        }
+
+        function getCurrentHourlyRadiation(hourlyRadiation, now) {
+            if (!Array.isArray(hourlyRadiation)) return null;
+
+            const timeParts = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Europe/Berlin",
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23"
+            }).formatToParts(now);
+
+            const currentMinutes =
+                Number(timeParts.find(part => part.type === "hour").value) * 60 +
+                Number(timeParts.find(part => part.type === "minute").value);
+
+            const validPoints = hourlyRadiation
+                .filter(point =>
+                    point &&
+                    point.time &&
+                    point.ghi !== null &&
+                    Number.isFinite(Number(point.ghi))
+                )
+                .map(point => {
+                    const time = point.time.split("T")[1];
+                    const [hour, minute = "0"] = time.split(":");
+
+                    return {
+                        minutes: Number(hour) * 60 + Number(minute),
+                        ghi: Number(point.ghi)
+                    };
+                })
+                .sort((a, b) => a.minutes - b.minutes);
+
+            const currentPoint = validPoints
+                .filter(point => point.minutes <= currentMinutes)
+                .at(-1);
+
+            return currentPoint ? currentPoint.ghi : null;
+        }
+
+        async function loadSunToday() {
+            try {
+                const response = await fetch("sun_today.json", {
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Could not load sun_today.json");
+                }
+
+                const data = await response.json();
+
+                const now = response.headers.get("Date")
+                    ? new Date(response.headers.get("Date"))
+                    : new Date();
+
+                const currentRadiation = getCurrentHourlyRadiation(
+                    data.hourly_radiation,
+                    now
+                );
+
+                const setText = (id, value) => {
+                    document.getElementById(id).textContent = value ?? "";
+                };
+
+                setText("location", data.location);
+                setText("date", data.date);
+                setText("sunrise", data.sunrise?.split("T")[1]);
+                setText("sunset", data.sunset?.split("T")[1]);
+
+                const mode = getEnergyMode(currentRadiation);
+
+                const modeLabels = {
+                    optimal: "Optimal",
+                    green: "High",
+                    yellow: "Medium",
+                    red: "Low"
+                };
+
+                setText("radiation", modeLabels[mode]);
+                setText("updated", "Last updated: " + (data.fetched_at || ""));
+
+                document.body.classList.remove(
+                    "optimal", "green", "yellow", "red"
+                );
+
+                document.body.classList.add(mode);
+
+                document.querySelectorAll("#energie-legende li").forEach(li => {
+                    li.classList.toggle(
+                        "active",
+                        li.classList.contains(mode)
+                    );
+                });
+
+            } catch (error) {
+                document.getElementById("radiation").textContent = "Unavailable";
+                console.error(error);
+            }
+        }
+
+        // =========================================
+        // SPOTLIGHT
+        // =========================================
+
+        (function initSpotlight() {
+            const spotlight = document.createElement("div");
+            spotlight.id = "spotlight";
+            spotlight.setAttribute("aria-hidden", "true");
+            document.body.appendChild(spotlight);
+
+            if (!matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                return;
+            }
+
+            const rootStyle = document.documentElement.style;
+            let x = innerWidth / 2;
+            let y = innerHeight / 2;
+            let queued = false;
+
+            function render() {
+                queued = false;
+                rootStyle.setProperty("--x", x + "px");
+                rootStyle.setProperty("--y", y + "px");
+            }
+
+            function moveTo(nextX, nextY) {
+                x = nextX;
+                y = nextY;
+
+                if (!queued) {
+                    queued = true;
+                    requestAnimationFrame(render);
+                }
+            }
+
+            addEventListener("pointermove", event => {
+                moveTo(event.clientX, event.clientY);
+            }, { passive: true });
+
+            addEventListener("focusin", event => {
+                const rect = event.target.getBoundingClientRect();
+                moveTo(
+                    rect.left + rect.width / 2,
+                    rect.top + rect.height / 2
+                );
+            });
+
+            render();
+        })();
+
+        // =========================================
+        // ARCHIVE CONFIGURATION
+        // =========================================
+
+        const API = "/api/items";
+        const PAGE_SIZE = 100;
+
+        let currentPage = 0;
+        let totalItems = 0;
+
+        // =========================================
+        // HELPER FUNCTIONS
+        // =========================================
+
+        function formatSize(bytes) {
+            if (bytes === null || bytes === undefined) return "";
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) {
+                return (bytes / 1024).toFixed(1) + " KB";
+            }
+            if (bytes < 1024 * 1024 * 1024) {
+                return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+            }
+            return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+        }
+
+        function createElement(tag, text) {
+            const element = document.createElement(tag);
+
+            if (text !== undefined && text !== null) {
+                element.textContent = text;
+            }
+
+            return element;
+        }
+
+        function addMetadata(label, value, url) {
+            const dl = document.getElementById("metadata");
+            const dt = createElement("dt", label);
+            const dd = createElement("dd");
+
+            if (value) {
+                if (url) {
+                    try {
+                        const parsed = new URL(url);
+
+                        if (
+                            parsed.protocol === "http:" ||
+                            parsed.protocol === "https:"
+                        ) {
+                            const link = createElement("a", value);
+                            link.href = parsed.href;
+                            link.target = "_blank";
+                            link.rel = "noopener noreferrer";
+                            dd.appendChild(link);
+                        } else {
+                            dd.textContent = value;
+                        }
+                    } catch {
+                        dd.textContent = value;
+                    }
+                } else {
+                    dd.textContent = value;
+                }
+            } else {
+                dd.textContent = "Not specified";
+            }
+
+            dl.appendChild(dt);
+            dl.appendChild(dd);
+        }
+
+        // =========================================
+        // DISPLAY FILE PREVIEW
+        // Used by both the main viewer and suggestions
+        // =========================================
+
+        async function createPreview(item, container) {
+            const fileUrl = `${API}/${encodeURIComponent(item.slug)}/file`;
+            const extension = (item.filetype || "").toLowerCase();
+
+            if (item.media_type === "image") {
+                const img = document.createElement("img");
+                img.src = fileUrl;
+                img.alt = item.title || item.filename;
+                container.appendChild(img);
+
+            } else if (item.media_type === "video") {
+                const video = document.createElement("video");
+                video.controls = true;
+                video.src = fileUrl;
+                container.appendChild(video);
+
+            } else if (item.media_type === "audio") {
+                const audio = document.createElement("audio");
+                audio.controls = true;
+                audio.src = fileUrl;
+                container.appendChild(audio);
+
+            } else if (extension === "pdf") {
+                const iframe = document.createElement("iframe");
+                iframe.src = fileUrl;
+                iframe.title = item.title || item.filename;
+                container.appendChild(iframe);
+
+            } else if (["txt", "md", "csv"].includes(extension)) {
+                try {
+                    const response = await fetch(fileUrl);
+
+                    if (!response.ok) {
+                        throw new Error("Could not load text file");
+                    }
+
+                    const pre = document.createElement("pre");
+                    pre.textContent = await response.text();
+                    container.appendChild(pre);
+
+                } catch (error) {
+                    container.appendChild(
+                        createElement("p", "Could not display this file.")
+                    );
+                    console.error(error);
+                }
+
+            } else {
+                container.appendChild(
+                    createElement(
+                        "p",
+                        "No preview available. Use the download link to open this file."
+                    )
+                );
+            }
+        }
+
+        // =========================================
+        // LOAD STATISTICAL SUGGESTIONS
+        // =========================================
+
+        async function loadSuggestions() {
+            const targets = {
+                highest: "most-clicked",
+                average: "average-clicked",
+                lowest: "least-clicked"
+            };
+
+            try {
+                const response = await fetch("/api/stats");
+
+                if (!response.ok) {
+                    throw new Error("Could not load archive statistics");
+                }
+
+                const stats = await response.json();
+
+                await Promise.all(
+                    Object.entries(targets).map(async ([key, targetId]) => {
+                        const container = document.getElementById(targetId);
+                        container.replaceChildren();
+
+                        const item = stats[key];
+
+                        if (!item) {
+                            container.textContent = "No items available.";
+                            return;
+                        }
+
+                        const suggestion = document.createElement("div");
+                        suggestion.className = "suggestion-item";
+
+                        const title = createElement(
+                            "h3",
+                            item.title || item.filename || item.slug
+                        );
+
+                        const details = createElement(
+                            "p",
+                            `${item.click_count ?? 0} clicks · ${formatSize(item.size_bytes)} · ${item.filetype || ""}`
+                        );
+
+                        const preview = document.createElement("div");
+                        preview.className = "suggestion-preview";
+
+                        const link = createElement("a", "Open in archive");
+                        link.href = "#" + encodeURIComponent(item.slug);
+
+                        link.addEventListener("click", event => {
+                            event.preventDefault();
+                            location.hash = encodeURIComponent(item.slug);
+                        });
+
+                        suggestion.appendChild(title);
+                        suggestion.appendChild(details);
+                        suggestion.appendChild(preview);
+                        suggestion.appendChild(link);
+
+                        container.appendChild(suggestion);
+
+                        await createPreview(item, preview);
+                    })
+                );
+
+            } catch (error) {
+                Object.values(targets).forEach(targetId => {
+                    document.getElementById(targetId).textContent =
+                        "Could not load suggestion.";
+                });
+
+                console.error(error);
+            }
+        }
+
+        // =========================================
+        // LOAD ARCHIVE LIST
+        // =========================================
+
+        async function loadArchive() {
+            const list = document.getElementById("archive-list");
+            const status = document.getElementById("archive-status");
+
+            status.textContent = "Loading archive...";
+            list.replaceChildren();
+
+            const offset = currentPage * PAGE_SIZE;
+
+            try {
+                const response = await fetch(
+                    `${API}?limit=${PAGE_SIZE}&offset=${offset}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Archive request failed");
+                }
+
+                const result = await response.json();
+                totalItems = result.total;
+
+                result.items.forEach(item => {
+                    const li = document.createElement("li");
+
+                    const link = createElement(
+                        "a",
+                        item.title || item.slug
+                    );
+
+                    link.href = "#" + encodeURIComponent(item.slug);
+
+                    link.addEventListener("click", event => {
+                        event.preventDefault();
+
+                        const newHash = "#" + encodeURIComponent(item.slug);
+
+                        if (location.hash === newHash) {
+                            openItem(item.slug);
+                        } else {
+                            location.hash = encodeURIComponent(item.slug);
+                        }
+                    });
+
+                    li.appendChild(link);
+
+                    li.appendChild(createElement(
+                        "span",
+                        ` — ${item.filename} (${formatSize(item.size_bytes)}, ${item.filetype})`
+                    ));
+
+                    list.appendChild(li);
+                });
+
+                status.textContent = totalItems === 0
+                    ? "The archive is empty."
+                    : `There are ${totalItems} items in the archive`;
+
+                updatePagination();
+
+            } catch (error) {
+                status.textContent = "Could not load the archive.";
+                console.error(error);
+            }
+        }
+
+        // =========================================
+        // PAGINATION
+        // =========================================
+
+        function updatePagination() {
+            const previous = document.getElementById("previous-page");
+            const next = document.getElementById("next-page");
+            const info = document.getElementById("page-info");
+            const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+
+            previous.disabled = currentPage === 0;
+            next.disabled = currentPage + 1 >= totalPages;
+
+            info.textContent = totalPages
+                ? `Page ${currentPage + 1} of ${totalPages}`
+                : "No pages";
+        }
+
+        document.getElementById("previous-page").addEventListener("click", () => {
+            if (currentPage > 0) {
+                currentPage--;
+                loadArchive();
+            }
+        });
+
+        document.getElementById("next-page").addEventListener("click", () => {
+            if ((currentPage + 1) * PAGE_SIZE < totalItems) {
+                currentPage++;
+                loadArchive();
+            }
+        });
+
+        // =========================================
+        // RANDOM ITEM
+        // =========================================
+
+        async function loadRandomItem() {
+            try {
+                const response = await fetch(`${API}/random`);
+
+                if (!response.ok) {
+                    throw new Error("Could not load random item");
+                }
+
+                const result = await response.json();
+
+                if (result.item) {
+                    displayItem(result.item, false);
+                } else {
+                    document.getElementById("viewer-status").textContent =
+                        "The archive is empty.";
+                }
+
+            } catch (error) {
+                document.getElementById("viewer-status").textContent =
+                    "Could not load a random item.";
+
+                console.error(error);
+            }
+        }
+
+        // =========================================
+        // OPEN SELECTED ITEM
+        // =========================================
+
+        async function openItem(slug) {
+            const status = document.getElementById("viewer-status");
+            status.textContent = "Loading item...";
+
+            try {
+                const response = await fetch(
+                    `${API}/${encodeURIComponent(slug)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not load item");
+                }
+
+                displayItem(await response.json(), true);
+
+            } catch (error) {
+                status.textContent = "Could not load this item.";
+                console.error(error);
+            }
+        }
+
+        // =========================================
+        // DISPLAY ITEM IN MAIN VIEWER
+        // =========================================
+
+        async function displayItem(item, countClick) {
+            const title = document.getElementById("viewer-title");
+            const status = document.getElementById("viewer-status");
+            const content = document.getElementById("viewer-content");
+            const download = document.getElementById("download-container");
+            const metadata = document.getElementById("metadata");
+
+            title.textContent = item.title || item.filename;
+            status.textContent = "";
+            content.replaceChildren();
+            download.replaceChildren();
+            metadata.replaceChildren();
+
+            const fileUrl = `${API}/${encodeURIComponent(item.slug)}/file`;
+
+            const downloadLink = createElement("a", "Download file");
+            downloadLink.href = fileUrl;
+            downloadLink.download = item.filename;
+            download.appendChild(downloadLink);
+
+            await createPreview(item, content);
+
+            addMetadata("Title", item.title);
+            addMetadata("Author", item.author);
+            addMetadata("Source", item.source);
+            addMetadata("Original source", item.source_url, item.source_url);
+            addMetadata("Licence", item.license);
+            addMetadata("Licence terms", item.license_url, item.license_url);
+            addMetadata("Filename", item.filename);
+            addMetadata("File type", item.filetype);
+            addMetadata("File size", formatSize(item.size_bytes));
+            addMetadata("Imported", item.imported_at);
+            addMetadata("Times opened", item.click_count);
+
+            if (countClick) {
+                try {
+                    await fetch(
+                        `${API}/${encodeURIComponent(item.slug)}/click`,
+                        { method: "POST" }
+                    );
+                } catch (error) {
+                    console.error("Could not update click count:", error);
+                }
+
+                document.getElementById("archive-viewer").scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        }
+
+        // =========================================
+        // HANDLE URL HASH
+        // =========================================
+
+        window.addEventListener("hashchange", () => {
+            const slug = decodeURIComponent(location.hash.slice(1));
+
+            if (slug) {
+                openItem(slug);
+            }
+        });
+
+        // =========================================
+        // INITIAL LOAD
+        // =========================================
+
+        async function startArchive() {
+            await loadArchive();
+
+            const slug = decodeURIComponent(location.hash.slice(1));
+
+            if (slug) {
+                await openItem(slug);
+            } else {
+                await loadRandomItem();
+            }
+        }
+
+        loadSunToday();
+        setInterval(loadSunToday, 60000);
+
+        startArchive();
+        loadSuggestions();
+    </script>
+
+    <script src="./assets/sunpath.js"></script>
+        <script src="./suncalc.js"></script>
+    <script src="./azimuth.js"></script>
+
+
+    <section id="morse-section">
+    <h2>Learn Morse Code</h2>
+
+    <div id="morse-layout">
+
+        <div id="morse-task">
+            <h3>Key out this word:</h3>
+            <div id="morse-word"></div>
+
+            <p>Your input: <span id="morse-buffer"></span></p>
+            <p id="morse-status" aria-live="polite"></p>
+
+            <label>
+                <input type="checkbox" id="morse-hints" checked>
+                Show patterns
+            </label>
+
+            <div id="morse-modes" role="group" aria-label="Speed mode">
+                <button type="button" data-unit="150" data-hz="300" aria-pressed="true">Beginner</button>
+                <button type="button" data-unit="100" data-hz="500" aria-pressed="false">Radio exam</button>
+                <button type="button" data-unit="60" data-hz="700" aria-pressed="false">Conversational</button>
+            </div>
+
+
+        </div>
+
+        <div id="morse-keyer">
+            <button id="morse-key" type="button">Press and hold</button>
+
+            <div id="morse-gauge">
+                <span id="morse-gauge-fill"></span>
+                <span id="morse-gauge-mark"></span>
+            </div>
+            <p id="morse-gauge-label"></p>
+
+            <ul id="morse-legend">
+                <li><strong>Dot ·</strong> press for less than <span data-sec="dashAt"></span> s (aim for <span data-sec="dot"></span> s)</li>
+                <li><strong>Dash –</strong> press for <span data-sec="dashAt"></span> s or more (aim for <span data-sec="dash"></span> s)</li>
+                <li><strong>Next letter</strong> let go and wait <span data-sec="gap"></span> s</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <details id="morse-chart">
+        <summary>Morse chart</summary>
+        <div id="morse-chart-grid"></div>
+    </details>
+</section>
+<footer>        <span><span id="location"></span></span>
+        <span id="date"></span>
+        <span>Sunrise: <span id="sunrise"></span></span>
+        <span>Sunset: <span id="sunset"></span></span>
+        <span>Sun Position (Azimuth °): <span id="azimuth"></span></span></footer>
+<script>
+    (() => {
+  const root = document.getElementById("morse-section");
+  if (!root) return;
+
+  // Speed modes: the number is the UNIT in ms (length of one dot).
+  let UNIT = 150;
+  let DASH_AT, LETTER_GAP, GAUGE_MAX;
+
+  function applyUnit(value) {
+    UNIT = value;
+    DASH_AT = UNIT * 2;
+    LETTER_GAP = UNIT * 6;
+    GAUGE_MAX = UNIT * 4;
+  }
+  applyUnit(UNIT);
+
+  const NEXT_WORD_DELAY = 1000; // ms pause before the next word appears
+  const GAUGE_WIDTH_REM = 16;
+  let TONE_HZ = 300; // set by the mode buttons (low pitch = beginner, high = conversational)
+  const WORDS_URL = "./morse_words.json";
+
+  const CODE = {
+    a: ".-",   b: "-...", c: "-.-.", d: "-..",  e: ".",
+    f: "..-.", g: "--.",  h: "....", i: "..",   j: ".---",
+    k: "-.-",  l: ".-..", m: "--",   n: "-.",   o: "---",
+    p: ".--.", q: "--.-", r: ".-.",  s: "...",  t: "-",
+    u: "..-",  v: "...-", w: ".--",  x: "-..-", y: "-.--",
+    z: "--.."
+  };
+
+  const DECODE = Object.fromEntries(
+    Object.entries(CODE).map(([letter, pattern]) => [pattern, letter])
+  );
+
+  const $ = id => document.getElementById(id);
+
+  const key = $("morse-key");
+  const wordBox = $("morse-word");
+  const bufferBox = $("morse-buffer");
+  const statusBox = $("morse-status");
+  const hintToggle = $("morse-hints");
+  const gaugeFill = $("morse-gauge-fill");
+  const gaugeLabel = $("morse-gauge-label");
+  const chartGrid = $("morse-chart-grid");
+  const modeButtons = root.querySelectorAll("#morse-modes button");
+  const pitchValue = $("morse-pitch-value");
+
+  let words = [];
+  let word = "";
+  let index = 0;
+  let buffer = "";
+  let pressStart = null;
+  let gapTimer = null;
+  let nextWordTimer = null;
+  let frame = null;
+  let finished = false;
+  let audio = null;
+  let oscillator = null;
+  let gain = null;
+
+  function show(pattern) {
+    return pattern.split("").map(s => (s === "." ? "·" : "–")).join(" ");
+  }
+
+  function seconds(ms) {
+    return String(ms / 1000);
+  }
+
+  function fillLegend() {
+    const values = {
+      dashAt: seconds(DASH_AT),
+      dot: seconds(UNIT),
+      dash: seconds(UNIT * 3),
+      gap: seconds(LETTER_GAP)
+    };
+
+    root.querySelectorAll("[data-sec]").forEach(node => {
+      node.textContent = values[node.dataset.sec];
+    });
+  }
+
+  function fillChart() {
+    chartGrid.replaceChildren();
+
+    Object.entries(CODE).forEach(([letter, pattern]) => {
+      const cell = document.createElement("span");
+      const name = document.createElement("strong");
+      name.textContent = letter.toUpperCase();
+      cell.appendChild(name);
+      cell.appendChild(document.createTextNode(" " + show(pattern)));
+      chartGrid.appendChild(cell);
+    });
+  }
+
+  function renderWord() {
+    wordBox.replaceChildren();
+
+    word.split("").forEach((letter, i) => {
+      const slot = document.createElement("div");
+      slot.className = "morse-slot";
+
+      const big = document.createElement("span");
+      big.className = "morse-letter";
+      big.textContent = letter.toUpperCase();
+
+      const pattern = document.createElement("span");
+      pattern.className = "morse-pattern";
+      pattern.textContent = show(CODE[letter]);
+
+      slot.appendChild(big);
+      slot.appendChild(pattern);
+      wordBox.appendChild(slot);
+    });
+
+    updateSlots();
+  }
+
+  function updateSlots() {
+    [...wordBox.children].forEach((slot, i) => {
+      slot.classList.toggle("done", i < index);
+      slot.classList.toggle("current", i === index && !finished);
+    });
+  }
+
+  function setStatus(text) {
+    statusBox.textContent = text;
+  }
+
+  function resetGauge() {
+    gaugeFill.style.width = "0rem";
+    gaugeLabel.textContent = "";
+  }
+
+  function startTone() {
+    if (!audio) {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      audio = new Context();
+    }
+
+    if (audio.state === "suspended") audio.resume();
+
+    const now = audio.currentTime;
+    oscillator = audio.createOscillator();
+    gain = audio.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = TONE_HZ;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.25, now + 0.01);
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start();
+  }
+
+  function stopTone() {
+    if (!oscillator) return;
+
+    const now = audio.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(0, now + 0.01);
+    oscillator.stop(now + 0.02);
+
+    oscillator = null;
+    gain = null;
+  }
+
+  function tick() {
+    if (pressStart === null) return;
+
+    const elapsed = performance.now() - pressStart;
+    const width = Math.min(elapsed, GAUGE_MAX) / GAUGE_MAX * GAUGE_WIDTH_REM;
+
+    gaugeFill.style.width = width + "rem";
+    gaugeLabel.textContent = elapsed >= DASH_AT ? "dash –" : "dot ·";
+
+    frame = requestAnimationFrame(tick);
+  }
+
+  function press() {
+    if (pressStart !== null || finished || !word) return;
+
+    clearTimeout(gapTimer);
+    pressStart = performance.now();
+    key.classList.add("pressed");
+    startTone();
+    tick();
+  }
+
+  function release() {
+    if (pressStart === null) return;
+
+    const elapsed = performance.now() - pressStart;
+
+    pressStart = null;
+    cancelAnimationFrame(frame);
+    key.classList.remove("pressed");
+    stopTone();
+    resetGauge();
+
+    buffer += elapsed >= DASH_AT ? "-" : ".";
+    bufferBox.textContent = show(buffer);
+
+    gapTimer = setTimeout(commit, LETTER_GAP);
+  }
+
+  function commit() {
+    const typed = buffer;
+    const letter = DECODE[typed];
+    const expected = word[index];
+
+    buffer = "";
+    bufferBox.textContent = "";
+
+    if (letter === expected) {
+      index++;
+      setStatus(letter.toUpperCase() + " is correct.");
+
+      if (index >= word.length) {
+        finished = true;
+        setStatus("You keyed " + word.toUpperCase());
+        // Auto-advance: no button press needed.
+        clearTimeout(nextWordTimer);
+        nextWordTimer = setTimeout(pickWord, NEXT_WORD_DELAY);
+      }
+
+      updateSlots();
+      return;
+    }
+
+    if (letter) {
+      setStatus(
+        "That was " + letter.toUpperCase() + " (" + show(typed) + "). " +
+        "You need " + expected.toUpperCase() + " (" + show(CODE[expected]) + ")."
+      );
+    } else {
+      setStatus(show(typed) + " is not a letter. Try " + expected.toUpperCase() + " again.");
+    }
+  }
+
+  function pickWord() {
+    clearTimeout(nextWordTimer);
+
+    const previous = word;
+    let next = previous;
+
+    for (let i = 0; i < 10 && next === previous; i++) {
+      next = words[Math.floor(Math.random() * words.length)];
+    }
+
+    word = String(next).toLowerCase().replace(/[^a-z]/g, "");
+    index = 0;
+    buffer = "";
+    finished = false;
+    bufferBox.textContent = "";
+    setStatus("Press and hold the key to send a dot or a dash.");
+    renderWord();
+  }
+
+  async function loadWords() {
+    try {
+      const response = await fetch(WORDS_URL);
+
+      if (!response.ok) throw new Error("Could not load " + WORDS_URL);
+
+      const data = await response.json();
+      words = (Array.isArray(data) ? data : data.words || [])
+        .map(w => String(w).toLowerCase().replace(/[^a-z]/g, ""))
+        .filter(Boolean);
+
+      if (!words.length) throw new Error("No words in " + WORDS_URL);
+
+      pickWord();
+
+    } catch (error) {
+      setStatus("Could not load the word list.");
+      console.error(error);
+    }
+  }
+
+  function setMode(button) {
+    // Drop any half-entered letter so old timing doesn't leak into the new mode.
+    clearTimeout(gapTimer);
+    buffer = "";
+    bufferBox.textContent = "";
+
+    applyUnit(Number(button.dataset.unit));
+    TONE_HZ = Number(button.dataset.hz);
+    modeButtons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    fillLegend();
+  }
+
+  modeButtons.forEach(button => {
+    button.addEventListener("click", () => setMode(button));
+  });
+
+  key.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    key.setPointerCapture(event.pointerId);
+    press();
+  });
+
+  key.addEventListener("pointerup", release);
+  key.addEventListener("pointercancel", release);
+  key.addEventListener("lostpointercapture", release);
+  key.addEventListener("blur", release);
+  key.addEventListener("contextmenu", event => event.preventDefault());
+
+  key.addEventListener("keydown", event => {
+    if (event.code !== "Space" && event.code !== "Enter") return;
+    event.preventDefault();
+    if (!event.repeat) press();
+  });
+
+  key.addEventListener("keyup", event => {
+    if (event.code !== "Space" && event.code !== "Enter") return;
+    event.preventDefault();
+    release();
+  });
+
+  hintToggle.addEventListener("change", () => {
+    wordBox.classList.toggle("hide-hints", !hintToggle.checked);
+  });
+
+  fillLegend();
+  fillChart();
+  resetGauge();
+  loadWords();
+})();
+</script>
+</body>
+</html>
