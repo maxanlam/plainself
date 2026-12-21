@@ -1,0 +1,43 @@
+/* Publication stylesheet. Page setup and page breaks only, so you can style it from here later.
+ * paged.js reads these rules when the publication page loads. */
+@page { size: A4; margin: 20mm 18mm; }
+
+.cover { break-after: page; min-height: 240mm; display: flex; align-items: center; justify-content: center; }
+.publication-article { break-before: page; }
+
+h1, h2, h3, h4 { break-after: avoid; }
+p, li, blockquote, pre, table, img, figure { break-inside: avoid; }
+
+/* Print marks (crop marks), moved here from interface.css: they belong to the printed output. */
+:root {
+    --pagedjs-crop-color: black;
+    --pagedjs-crop-shadow: white;
+    --pagedjs-crop-stroke: 1px;
+}
+
+/* Marks (to delete when merge in paged.js) */
+
+.pagedjs_marks-crop{
+    z-index: 999999999999;
+  
+}
+
+.pagedjs_bleed-top .pagedjs_marks-crop, 
+.pagedjs_bleed-bottom .pagedjs_marks-crop{
+    box-shadow: 1px 0px 0px 0px var(--pagedjs-crop-shadow);
+}  
+
+.pagedjs_bleed-top .pagedjs_marks-crop:last-child,
+.pagedjs_bleed-bottom .pagedjs_marks-crop:last-child{
+    box-shadow: -1px 0px 0px 0px var(--pagedjs-crop-shadow);
+}  
+
+.pagedjs_bleed-left .pagedjs_marks-crop,
+.pagedjs_bleed-right .pagedjs_marks-crop{
+    box-shadow: 0px 1px 0px 0px var(--pagedjs-crop-shadow);
+}
+
+.pagedjs_bleed-left .pagedjs_marks-crop:last-child,
+.pagedjs_bleed-right .pagedjs_marks-crop:last-child{
+    box-shadow: 0px -1px 0px 0px var(--pagedjs-crop-shadow);
+}

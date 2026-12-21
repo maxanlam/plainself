@@ -1,0 +1,52 @@
+/* Plain, aligned admin layout. */
+
+.admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.2em; padding: 0.4em 0; margin: 0 0 1.4em; font-size: 0.95em; }
+.admin-bar a { padding: 0.2em 0; text-decoration: none; }
+.admin-bar a:hover { text-decoration: underline; }
+.admin-bar a.active { font-weight: bold; text-decoration: underline; }
+.admin-bar form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; margin: 0; }
+.admin-bar input[type=text] { padding: 0.3em 0.5em; font-size: 1em; }
+.admin-bar-logout { margin-left: auto; }
+
+#dokuwiki__content .page { max-width: 68em; }
+#dokuwiki__content .page h1 { margin: 1.9em 0 0.7em; font-size: 1.7em; }
+#dokuwiki__content .page h2 { margin: 1.6em 0 0.65em; font-size: 1.25em; }
+.dash > h1:first-child { margin-top: 0; }
+.dash p, .page p { margin: 0.75em 0; }
+
+.dash-stats { display: flex; flex-wrap: wrap; gap: 1.1em 3em; margin: 1.4em 0 2.2em; }
+.stat { display: flex; flex-direction: column; gap: 0.25em; padding: 0; }
+.stat .num { font-size: 1.25em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat .lbl { font-size: 0.88em; }
+
+.dash-actions { display: flex; flex-wrap: wrap; gap: 0.7em 1.7em; list-style: none; padding: 0; margin: 0 0 2em; }
+.dash-actions a { text-decoration: none; }
+.dash-actions a:hover { text-decoration: underline; }
+.dokuwiki table.inline { width: 100%; border-collapse: collapse; margin: 0.6em 0 1.2em; }
+.dokuwiki table.inline th, .dokuwiki table.inline td { padding: 0.5em 0.7em; text-align: left; vertical-align: top; }
+.dokuwiki table.inline th { font-weight: bold; }
+.dash-table td.actions { white-space: nowrap; }
+.dash-table td.actions a { margin-right: 0.8em; }
+
+.dokuwiki input[type=text], .dokuwiki input[type=email], .dokuwiki input[type=password], .dokuwiki textarea, .dokuwiki select {
+    box-sizing: border-box; max-width: 100%; padding: 0.45em 0.65em; font-size: 1em; border: 0; border-radius: 0; background: rgba(0, 0, 0, 0.045);
+}
+.dokuwiki textarea[name=text], .dokuwiki textarea.edit { width: 100%; min-height: 24em; }
+.dokuwiki label { display: block; margin: 0.5em 0; }
+
+.dokuwiki :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.settings-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7em 1em; margin: 0.6em 0 1.5em; }
+.settings-form input[type=text] { width: 24em; max-width: 100%; }
+.dokuwiki ol.article-order-list { padding: 0; padding-inline-start: 0; margin: 1em 0 1.6em; margin-inline-start: 0; list-style: none; }
+.article-order-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65em 0.9em; margin: 0; padding: 0.9em 0; cursor: grab; }
+.article-order-item.is-dragging { opacity: 0.45; cursor: grabbing; }
+.article-order-index { min-width: 1.8em; font-variant-numeric: tabular-nums; text-align: right; }
+.article-order-title { flex: 1 1 12em; }
+.article-order-changed { flex: 0 1 10em; font-size: 0.9em; }
+.article-order-actions, .article-order-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em 0.7em; }
+.article-order-actions { flex: 0 1 auto; }
+.article-order-controls { margin-left: auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.inline-delete { display: inline; margin: 0 0 0 0.6em; }
+.delete-article { margin-top: 2em; }
+ 

@@ -1,0 +1,32 @@
+{{cover-media.png?600}}
+
+====== Setup and administration ======
+
+===== First start =====
+
+  - Start the server in the wiki folder with ''php -S localhost:8000''.
+  - Open the home page on the same computer. If no admin exists yet, a line at the top links to the setup page. Create the admin account there.
+  - The setup page works only from this computer and only as long as no admin exists.
+
+===== Log in and the admin panel =====
+
+  - Log in at ''doku.php?do=login''.
+  - The admin panel is at ''admin.php''. It is not linked from the public pages.
+  - The admin bar above the content has: Admin Panel, Edit (on articles) and Logout.
+
+===== Writing =====
+
+  - In the admin panel, type a title under **New article** and click it. The editor opens for a page in the root of the wiki.
+  - Save. Every save creates a version. Older versions are under the Versions tab, where an admin can revert.
+  - To delete an article with all its versions, use the delete button under the editor or in the overview.
+
+===== Media =====
+
+  - Upload files in the Media Manager (admin bar, then Media).
+  - A click on a file opens its media page, with the copyright and licence data an admin can add there.
+
+===== Printing and publications =====
+
+  - **Print** on an article prints that article.
+  - **Create Publication** on an article or on the home page makes a paged publication (A4) from the selected articles.
+  - The publication is laid out with Paged.js. To style it, see the README section "Style your publications".

@@ -1,0 +1,13 @@
+{{cover-footnotes.png?600}}
+
+====== Footnotes and references ======
+
+A note is written with two round brackets: ((text)). The article shows a small number in square brackets, like [1], and the note itself appears at the bottom under References.((This is the first note.))
+
+Notes are numbered in the order they appear in the text. The numbers are the same on screen and in print.((Numbers are not typed by hand. If you move a sentence, the notes follow the new order.))
+
+===== Tips =====
+
+  * Keep notes short. A longer explanation belongs in the text.
+  * A note can sit in the middle of a sentence.((Like this one.))
+  * After adding notes, check the printed publication, because page breaks can move them.

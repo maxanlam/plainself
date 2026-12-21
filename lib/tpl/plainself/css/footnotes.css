@@ -1,0 +1,15 @@
+/* Footnotes, the same on screen and in print (Wikipedia style).
+ * In the text: a superscript [1]. At the bottom: a numbered list under "References".
+ * Loaded for all media (see style.ini). */
+
+body { counter-reset: fnref; }
+
+/* DokuWiki writes "1)" in the text; the number is replaced by the counter [1]. */
+sup a.fn_top { font-size: 0; counter-increment: fnref; text-decoration: none; }
+sup a.fn_top::before { content: "[" counter(fnref) "]"; font-size: 0.75rem; }
+
+div.footnotes { counter-reset: fnlist; margin-top: 2em; padding-top: 0.5em; border-top: 1px solid; font-size: 0.85em; }
+div.footnotes::before { content: "References"; display: block; font-weight: bold; margin-bottom: 0.5em; }
+div.footnotes div.fn { counter-increment: fnlist; margin: 0.3em 0; }
+div.footnotes div.fn::before { content: counter(fnlist) ". "; }
+div.footnotes div.fn sup { display: none; }

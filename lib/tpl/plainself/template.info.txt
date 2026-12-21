@@ -1,0 +1,6 @@
+base	plain
+author	Max Anton Lambrecht
+date	2026-12-19
+name	Plain Self
+desc	Plain self-publishing template: article list, article view, print and paged output.
+url	

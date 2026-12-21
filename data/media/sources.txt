@@ -1,0 +1,3 @@
+Sources used in the sample articles.
+Wiki syntax reference, DokuWiki documentation.
+Eiffel Tower facts, operator figures.

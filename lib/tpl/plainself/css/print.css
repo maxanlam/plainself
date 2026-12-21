@@ -1,0 +1,6 @@
+@page { size: A4; margin: 20mm 18mm; }
+.top, .tabs, .tools, .toc, .panel, .pager, .home-links { display: none !important; }
+.layout { display: block; }
+body { margin: 0; }
+h1, h2, h3 { break-after: avoid; }
+p, li, blockquote, table { break-inside: avoid-page; }

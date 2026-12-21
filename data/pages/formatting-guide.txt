@@ -1,0 +1,59 @@
+{{cover-tables.png?600}}
+
+====== Formatting guide ======
+
+===== Text =====
+
+  * **bold** with ''**bold**'' or ''**bold**''
+  * //italic// with ''//italic//''
+  * __underlined__ with ''__underlined__''
+  * ''monospace'' with two apostrophes on each side
+
+===== Headings =====
+
+  * Top heading: ''====== Title ======''
+  * Section: ''===== Section ====='' (one fewer ''='' for each level down)
+
+===== Lists =====
+
+  * A bullet item starts with two spaces and ''*''
+    * Indent by two more spaces for a sub-item
+  - A numbered item starts with two spaces and ''-''
+
+===== Links =====
+
+  * To another article: ''[[article-name]]'' or ''[[article-name|Shown text]]''
+  * To a section of an article: ''[[article-name#section|Shown text]]''
+  * To a web address: ''[[https://example.org|Shown text]]''
+  * To a file in the wiki root, such as an HTML page: use a raw HTML block (see below)
+
+===== Images =====
+
+Insert an image uploaded to the Media Manager: ''{{file-name.png}}''. Set the width: ''{{file-name.png?300}}''. Clicking an image in an article opens its media page.
+
+===== Tables =====
+
+^ Heading ^ Heading ^
+| Cell | Cell |
+| Cell | Cell |
+
+===== Notes and code =====
+
+<note tip>A tip box.</note>
+<note warning>A warning box.</note>
+
+<code python>
+print("code block")
+</code>
+
+===== Footnotes =====
+
+Write ''((text))'' where the note belongs. All notes appear under References at the bottom.
+
+===== Raw HTML =====
+
+Raw HTML works only where the wiki allows it (the setting ''htmlok'' in ''conf/local.php''). Plain Self disables it by default. Only enable it if you have a clear need and trust everyone who can edit pages. Every block starts and ends on its own line:
+
+<html>
+<a href="page.html">Link to a page in the wiki root</a>
+</html>

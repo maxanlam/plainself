@@ -1,0 +1,20 @@
+{{cover-dokuwiki.png?600}}
+
+====== What this wiki is ======
+
+This is a small publishing wiki. Visitors read the articles. Admins write, edit and manage them. Any page can also be printed as a publication.((The printed publication is made with Paged.js. See [[setup-and-admin]].))
+
+===== How to read =====
+
+  * **Articles** (home page): newest first. The sort links change the order.
+  * **Media**: all uploaded files, with a preview and the articles that use each file.
+  * **Versions** (on every article): every saved version. A comparison shows added text in green and deleted text in red.
+  * **Source**: the raw wiki text of an article.
+
+===== How to write =====
+
+Articles are plain text with a few simple marks. The full list is in [[formatting-guide]].
+
+===== Footnotes =====
+
+A footnote is written with two round brackets around the text.((This text appears at the bottom of the article, under References.)) The number in the article links to the note. Notes are numbered in the order they appear.

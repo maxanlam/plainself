@@ -1,0 +1,18 @@
+# Personal data and generated files. Never publish these.
+data/*
+!data/.htaccess
+!data/_dummy
+!data/pages/
+!data/media/
+
+# Accounts and per-site settings written by the admin panel
+conf/users.auth.php
+conf/plainself.json
+conf/plainself-order.json
+
+# Editor and system files
+.DS_Store
+**/.DS_Store
+
+# Static export: generated, rebuild from the admin dashboard or with the CLI.
+public/

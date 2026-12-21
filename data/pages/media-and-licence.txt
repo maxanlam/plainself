@@ -1,0 +1,17 @@
+{{cover-media.png?600}}
+
+====== Media and licence ======
+
+Files are uploaded in the Media Manager. The **Media** tab lists every file with a preview, its size and the articles that use it.
+
+===== Media page =====
+
+Click a file name to open its media page. It shows the preview, the file type, the size, the date of the last change, the dimensions of images and the articles that use the file.
+
+===== Copyright =====
+
+If a JPEG file contains a copyright notice in its IPTC data, the media page shows it as Copyright. Other file types cannot store this notice, so the field stays empty for them.
+
+===== Using files in articles =====
+
+Insert a file with ''{{file-name.png}}''. Set the width with ''{{file-name.png?300}}''. A click on an image in an article opens the media page of that file.

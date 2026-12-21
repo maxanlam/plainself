@@ -1,0 +1,41 @@
+/* Reader view. Admin-only styles live in admin-frontend.css. */
+.publication-title {
+    margin-top: 0;
+}
+.top { display: flex; justify-content: space-between; align-items: flex-end; margin: 0 0 2em;}
+.tabstrip { display: flex; gap: 1.5rem; }
+.home-links { margin: 0 0 1.5em; }
+.pager { margin: 2em 0; }
+.pager a { margin: 0 0.75em; }
+
+.grid { list-style: none; padding: 0; margin: 2em 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2em 1.5em; }
+.grid li { min-width: 0; }
+.grid img { display: block; width: 100%; height: auto; margin-bottom: 0.6em; }
+.grid .date { display: block; margin-top: 0.25em; font-size: smaller; }
+
+.layout { display: flex; gap: 3em; margin: 2em 0; }
+.toc { flex: 0 0 13em; }
+.article { flex: 1 1 auto; min-width: 0; max-width: 46em; margin-bottom: 3em; }
+.article p { margin: 1em 0; }
+.article #dw__toc { display: none; }
+.tabs { margin: 0 0 1em; }
+.tabs a { margin-right: 1.5em; }
+.tools { margin: 0 0 1.5em; }
+.tools a, .tools button { margin-right: 1.5em; }
+
+table.diff { margin: 1.5em 0; }
+table.diff td { padding: 0.4em 0.7em; }
+table.diff td.diff-addedline { background: #e6f6e9; color: #14672b; }
+table.diff td.diff-deletedline { background: #fbe9e7; color: #a4251b; }
+
+.media-list { list-style: none; padding: 0; margin: 2em 0; }
+.media-list li { display: grid; grid-template-columns: 160px 1fr; gap: 0.6em 1em; margin-bottom: 1.5em; padding-bottom: 1.5em; border-bottom: 1px solid black;}
+.media-list li > div { min-width: 0; overflow-wrap: anywhere; }
+.media-list li > img, .media-list li > video, .media-list li > audio { grid-row: span 2; }
+
+.media-detail { max-width: 46em; margin: 2em auto; }
+.media-preview { margin-bottom: 1.5em; }
+.media-preview img, .media-preview video, .media-preview audio { max-width: 100%; height: auto; }
+.media-info { display: grid; grid-template-columns: max-content 1fr; gap: 0.5em 1.5em; margin: 1.5em 0; }
+.media-info dt { font-weight: bold; }
+.media-info dd { margin: 0; }

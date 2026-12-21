@@ -1,0 +1,7 @@
+base   plainselfratelimit
+author Plain Self
+email  -
+date   2026-12-21
+name   Plain Self Login Rate Limit
+desc   Temporarily throttles repeated failed login attempts by client IP
+url    https://github.com/maxanlam/plainself

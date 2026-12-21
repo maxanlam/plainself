@@ -1,0 +1,51 @@
+# Apache rules for Plain Self. Apache must allow overrides (AllowOverride All).
+# Keep this file in the wiki root. Test with curl after upload (see README).
+
+# No directory listings and no MultiViews.
+Options -Indexes -MultiViews
+
+# Folders that must never be served directly:
+# conf (passwords, settings), data (pages and media, served only through PHP),
+# inc (DokuWiki core), bin (command-line tools), vendor (libraries).
+RedirectMatch 403 ^/(conf|data|inc|bin|vendor)(/|$)
+
+# Files that are never public: this file, DokuWiki's own docs and config
+# templates, backups, logs, shell scripts and version or licence text.
+<FilesMatch "^([\._]ht|README$|VERSION$|COPYING$|install\.php$)|\.(md|dist|example|bak|log|sh|ini|conf)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Git and other version-control folders.
+RedirectMatch 404 /\.(git|svn|hg)(/|$)
+
+# Security headers (only if mod_headers is available).
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# First-run setup: block it once the first admin exists (remove the # to enable).
+# RedirectMatch 403 ^/wikiadmin/setup\.php$
+
+# Redirect HTTP to HTTPS when TLS terminates on this Apache server.
+# If TLS terminates at a reverse proxy, comment out this block and redirect there.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Upload limits for mod_php (larger media files).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 512M
+    php_value post_max_size 520M
+    php_value max_execution_time 300
+    php_flag display_errors off
+</IfModule>

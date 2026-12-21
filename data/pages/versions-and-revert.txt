@@ -1,0 +1,17 @@
+{{cover-dokuwiki.png?600}}
+
+====== Versions and revert ======
+
+Every save of an article is kept as a version. Open the **Versions** tab to see the list. The newest version is at the top.
+
+===== Compare =====
+
+Choose two versions to compare them. Added text is shown in green, deleted text in red.
+
+===== Revert =====
+
+A logged-in admin sees the link **Revert to the previous version** under the Versions tab. It restores the version saved before the current one. The version that is replaced stays in the list, so nothing is lost.
+
+===== Source =====
+
+The **Source** tab shows the raw text of an article. This is the text you edit.

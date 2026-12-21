@@ -1,0 +1,17 @@
+{{cover-tables.png?600}}
+
+====== Publications and print ======
+
+A publication is several articles printed as one paged document on A4 pages. The layout is made with Paged.js.((Paged.js lays out HTML in pages. Its documentation is at https://pagedjs.org/documentation/.))
+
+===== Choose articles =====
+
+On the home page, open **Publication options**. Tick the articles you want, on this page or on other pages. The selection stays while you browse in this tab. Then click **Create publication from selected articles**.
+
+===== Print =====
+
+On a single article, **Print** prints that article. For a publication, use the print dialog of your browser. Choose "Save as PDF" to keep it as a file.
+
+===== Name =====
+
+The publication name at the top comes from the setting in the admin panel.
