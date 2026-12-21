@@ -38,7 +38,7 @@ You can publish Plain Self in two ways. You write and manage articles in the PHP
 ### Design and modify
 
 - Change the reader, publication and publication-preview designs with CSS.
-- Extend the front end by editing Plain Self's PHP templates.
+- Extend the reader with PHP templates and JavaScript interactions.
 
 ## Why use a wiki engine?
 
@@ -135,9 +135,45 @@ To add a local font, place its file in `lib/tpl/plainself/fonts/`. For example, 
 
 Then set `font-family: "Example", sans-serif` where you want to use it. The exporter copies fonts to `public/fonts/`. To use the font in printed publications too, add the same `@font-face` rule to `lib/tpl/plainself/publication/publication.css`.
 
-The live website and static exporter render pages separately. A new PHP element in the live template is not automatically included in the static copy; the exporter must also render it. Make design changes on a local copy, keep a backup and test them.
+Make design changes on a local copy, keep a backup and test them before publishing.
 
-If you are comfortable with PHP, you can also edit the front-end templates in `lib/tpl/plainself/` to change page structure or add elements. If you are new to PHP, start with CSS. Avoid editing DokuWiki core files or `lib/tpl/dokuwiki/`.
+### Modify the front end
+
+If you are comfortable with PHP, edit Plain Self's templates in `lib/tpl/plainself/` to change page structure or add elements. Useful starting points include:
+
+- `main.php` for the reader layout, article views and tabs;
+- `pages/media.php` and `pages/media-detail.php` for media pages;
+- `pages/publication.php` for the live, paginated publication.
+
+To add a browser interaction, put its markup in the relevant template and its JavaScript in `lib/tpl/plainself/script.js`. DokuWiki automatically loads that file as part of its JavaScript bundle on pages that use the template. The publication page is separate and loads Paged.js directly, so reader interactions do not automatically run there.
+
+Use buttons for actions, give controls accessible names, and connect them to elements with unique IDs. For example, a template can provide a button and a hidden panel:
+
+```html
+<button type="button" class="js-toggle" aria-expanded="false" aria-controls="extra-info">
+    Show details
+</button>
+<div id="extra-info" hidden>Additional information.</div>
+```
+
+Then add the interaction to `script.js`:
+
+```javascript
+jQuery(function () {
+    document.querySelectorAll('.js-toggle').forEach(function (button) {
+        var panel = document.getElementById(button.getAttribute('aria-controls'));
+        if (!panel) return;
+
+        button.addEventListener('click', function () {
+            var expanded = button.getAttribute('aria-expanded') === 'true';
+            button.setAttribute('aria-expanded', String(!expanded));
+            panel.hidden = expanded;
+        });
+    });
+});
+```
+
+The script runs on more than one page, so check that an element exists before using it, and use specific classes or data attributes for your own controls. If you add an element or interaction to the live site and also want it in the static export, update `bin/plainself-export.php` too: it renders the static pages separately and copies only the assets listed there. Keep changes local while testing, preserve a backup, and avoid editing DokuWiki core files or `lib/tpl/dokuwiki/`.
 
 ## Publish your site
 
