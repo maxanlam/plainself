@@ -28,6 +28,11 @@ table.diff td { padding: 0.4em 0.7em; }
 body table.diff td.diff-addedline strong.diff-mark { background: #e6f6e9; color: #14672b; }
 body table.diff td.diff-deletedline strong.diff-mark { background: #fbe9e7; color: #a4251b; }
 
+.wrap form.changes li span.user { font-weight: bold; }
+.wrap form.changes li span.sum { font-style: italic; font-weight: normal; }
+.wrap form.changes li .sizechange.positive { color: #14672b; }
+.wrap form.changes li .sizechange.negative { color: #a4251b; }
+
 .media-list { list-style: none; padding: 0; margin: 2em 0; }
 .media-list li { display: grid; grid-template-columns: 160px 1fr; gap: 0.6em 1em; margin-bottom: 1.5em; padding-bottom: 1.5em; border-bottom: 1px solid black;}
 .media-list li > div { min-width: 0; overflow-wrap: anywhere; }

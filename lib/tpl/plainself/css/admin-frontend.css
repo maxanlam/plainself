@@ -1,13 +1,12 @@
 /* Admin-only parts of the public pages: the admin bar above the content, the first-run hint, the licence form. */
 
-.admin-frontend { padding: 0.4em 0; margin: 0 0 1em; border-bottom: 1px solid; font-size: 0.9em; }
-.admin-frontend a { text-decoration: none; }
+.admin-frontend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.2em; padding: 0.4em 0; margin: 0 0 1.4em; font-size: 0.95em; }
+.admin-frontend a { padding: 0.2em 0; text-decoration: none; }
 .admin-frontend a:hover { text-decoration: underline; }
-.admin-frontend .logout-form { margin: 0 0 0 auto; }
-.admin-frontend .static-export-form { display: inline; margin: 0 0.8em 0 0; }
-.admin-frontend .static-export-form button { border: 0; background: transparent; font: inherit; cursor: pointer; padding: 0; color: inherit; }
-.admin-frontend .static-export-form button:hover { text-decoration: underline; }
-.logout-form button { border: 0; background: transparent; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; color: inherit; }
+.admin-frontend form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; margin: 0; }
+.admin-frontend button { border: 0; background: transparent; font: inherit; cursor: pointer; padding: 0.2em 0; color: inherit; }
+.admin-frontend button:hover { text-decoration: underline; }
+.admin-frontend .logout-form { margin-left: auto; }
 
 .setup-hint { border: 1px solid; padding: 0.4em 0.8em; margin: 0 0 1em; }
 

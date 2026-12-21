@@ -25,6 +25,10 @@
 .dokuwiki table.inline { width: 100%; border-collapse: collapse; margin: 0.6em 0 1.2em; }
 .dokuwiki table.inline th, .dokuwiki table.inline td { padding: 0.5em 0.7em; text-align: left; vertical-align: top; }
 .dokuwiki table.inline th { font-weight: bold; }
+#dokuwiki__content form.changes li .user { font-weight: bold; }
+#dokuwiki__content form.changes li .sum { font-style: italic; font-weight: normal; }
+#dokuwiki__content form.changes li .sizechange.positive { color: #14672b; }
+#dokuwiki__content form.changes li .sizechange.negative { color: #a4251b; }
 .dash-table td.actions { white-space: nowrap; }
 .dash-table td.actions a { margin-right: 0.8em; }
 
