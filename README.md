@@ -276,15 +276,15 @@ The account file contains account details and password hashes, not plaintext pas
 
 ### Option B: static export
 
-Choose a static export if visitors only need to read and you do not want PHP running on the public host. While signed in as an admin, choose **Build static site** in the dashboard or frontend admin bar. Your browser downloads a ZIP containing the read-only site; extract it and upload the extracted files to a static web host. The ZIP is built in a temporary location and does not create or replace `public/`. The PHP ZIP extension must be enabled on the wiki server. Only pages and media that anonymous visitors are allowed to read are included.
+Choose a static export if visitors only need to read and you do not want PHP running on the public host. While signed in as an admin, choose **Build static site** in the dashboard or frontend admin bar. This creates a read-only copy of the site in `public/`, replacing any previous export there. Only pages and media that anonymous visitors are allowed to read are included.
 
-For a command-line export without a ZIP download, run this from the project folder. This alternative writes the files to `public/`:
+You can also build it from the project folder:
 
 ```bash
 php bin/plainself-export.php
 ```
 
-The export includes article pages, media, styles, the paginated publication and local fonts. It does not include editing, login, search or page history. Download a fresh ZIP and upload its extracted files again after changing articles or design.
+Upload only the contents of `public/` to a static web host. The export includes article pages, media, styles, the paginated publication and local fonts. It does not include editing, login, search or page history. Rebuild and upload it again after changing articles or design.
 
 To preview the export on your computer:
 

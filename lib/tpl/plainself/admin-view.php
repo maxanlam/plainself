@@ -11,99 +11,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['plainself'] ?? '')
     }
 
     define('PLAINSELF_ADMIN_STATIC_EXPORT', true);
-    $bufferLevel = ob_get_level();
     ob_start();
-    $zipPath = null;
-    $exportDir = null;
     try {
-        if (!class_exists(ZipArchive::class)) {
-            throw new RuntimeException('The PHP ZIP extension is required to download a static site archive.');
-        }
-
-        $exportDir = tempnam(sys_get_temp_dir(), 'plainself-export-');
-        if ($exportDir === false) {
-            throw new RuntimeException('Could not create a temporary export directory.');
-        }
-        if (!unlink($exportDir)) {
-            throw new RuntimeException('Could not prepare a temporary export directory.');
-        }
-        define('PLAINSELF_EXPORT_DIR', $exportDir);
-
         require DOKU_INC . 'bin/plainself-export.php';
         ob_end_clean();
-
-        $zipPath = tempnam(sys_get_temp_dir(), 'plainself-static-');
-        if ($zipPath === false) {
-            throw new RuntimeException('Could not create a temporary ZIP file.');
-        }
-
-        $zip = new ZipArchive();
-        if ($zip->open($zipPath, ZipArchive::OVERWRITE) !== true) {
-            throw new RuntimeException('Could not open the temporary ZIP file.');
-        }
-
-        $exportRoot = realpath($exportDir);
-        if ($exportRoot === false) {
-            throw new RuntimeException('Static export directory was not created.');
-        }
-
-        $files = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($exportRoot, FilesystemIterator::SKIP_DOTS)
-        );
-        foreach ($files as $file) {
-            if (!$file->isFile() || $file->isLink()) continue;
-            $relativePath = substr($file->getPathname(), strlen($exportRoot) + 1);
-            $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', $relativePath);
-            if (!$zip->addFile($file->getPathname(), $relativePath)) {
-                throw new RuntimeException('Could not add an export file to the ZIP archive.');
-            }
-        }
-        if (!$zip->close()) {
-            throw new RuntimeException('Could not finish the ZIP archive.');
-        }
-
-        try {
-            rrmdir($exportRoot);
-            $exportDir = null;
-        } catch (RuntimeException $e) {
-            error_log('Plain Self static export cleanup failed: ' . $e->getMessage());
-        }
-
-        $download = fopen($zipPath, 'rb');
-        if ($download === false) {
-            throw new RuntimeException('Could not read the completed ZIP archive.');
-        }
-        $zipStat = fstat($download);
-        if ($zipStat === false) {
-            fclose($download);
-            throw new RuntimeException('Could not determine the ZIP archive size.');
-        }
-
-        header('Content-Type: application/zip');
-        header('Content-Disposition: attachment; filename="plainself-static-site.zip"');
-        header('Content-Length: ' . $zipStat['size']);
-        header('Cache-Control: no-store');
-        if (fpassthru($download) === false) {
-            error_log('Plain Self static export failed: Could not stream the ZIP archive.');
-        }
-        fclose($download);
-        if (!unlink($zipPath)) {
-            error_log('Plain Self static export failed: Could not remove the temporary ZIP archive.');
-        }
-        $zipPath = null;
+        header('Location: ' . DOKU_BASE . 'doku.php?do=admin&static_export=1');
     } catch (RuntimeException $e) {
-        while (ob_get_level() > $bufferLevel) ob_end_clean();
-        if ($zipPath !== null && is_file($zipPath)) unlink($zipPath);
-        if ($exportDir !== null && is_dir($exportDir) && function_exists('rrmdir')) {
-            try {
-                rrmdir($exportDir);
-            } catch (RuntimeException $cleanupError) {
-                error_log('Plain Self static export cleanup failed: ' . $cleanupError->getMessage());
-            }
-        }
+        if (ob_get_level() > 0) ob_end_clean();
         error_log('Plain Self static export failed: ' . $e->getMessage());
         header('Location: ' . DOKU_BASE . 'doku.php?do=admin&static_export=0');
-        exit;
     }
     exit;
 }
@@ -359,9 +275,9 @@ $isOverview = ($ACT === 'admin') && empty($_GET['page']);
                     <section class="static-export">
                         <h2>Static site</h2>
                         <?php if (isset($_GET['static_export'])) : ?>
-                            <p>Static site ZIP download failed. Check the server error log.</p>
+                            <p><?php echo $_GET['static_export'] === '1' ? 'Static site exported to public/.' : 'Static site export failed. Check the server error log.' ?></p>
                         <?php endif ?>
-                        <p>Build and download a ZIP containing a read-only static copy of the site. The export is built in a temporary directory; <code>public/</code> is left unchanged.</p>
+                        <p>Build a read-only static copy of the site in <code>public/</code>. Existing export files there will be replaced.</p>
                         <form method="post" action="<?php echo DOKU_BASE ?>doku.php?do=admin">
                             <input type="hidden" name="sectok" value="<?php echo getSecurityToken() ?>" />
                             <input type="hidden" name="plainself" value="static-export" />
