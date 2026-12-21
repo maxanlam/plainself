@@ -4,7 +4,9 @@ if (!defined('DOKU_INC')) define('DOKU_INC', dirname(__DIR__, 4) . '/');   // li
 require_once DOKU_INC . 'inc/init.php';
 require_once DOKU_INC . 'inc/parserutils.php';
 require_once DOKU_INC . 'inc/JpegMeta.php';
+require_once DOKU_INC . 'lib/tpl/plainself/settings.php';
 
+$publicationName = plainself_publication_name();
 $id   = cleanID($_GET['id'] ?? '');
 $path = DOKU_INC . 'data/media/' . str_replace(':', '/', $id);
 $ok   = $id !== '' && is_file($path) && auth_quickaclcheck($id) >= AUTH_READ;
@@ -47,6 +49,11 @@ $cssLink = DOKU_BASE . 'lib/tpl/plainself/css/style.css';
     <?php if (auth_isadmin()) : ?><link rel="stylesheet" href="<?php echo DOKU_BASE ?>lib/tpl/plainself/css/admin-frontend.css" /><?php endif ?>
 </head>
 <body>
+    <a href="<?php echo DOKU_BASE ?>">
+    <h1 class="publication-title">
+        <?php echo hsc($publicationName) ?>
+    </h1>
+    </a>
 <div class="wrap">
 <header class="top">
     <div class="tabstrip">

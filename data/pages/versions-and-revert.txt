@@ -2,16 +2,18 @@
 
 ====== Versions and revert ======
 
-Every save of an article is kept as a version. Open the **Versions** tab to see the list. The newest version is at the top.
+This sample page does not come with a pre-filled history of edits. To try version history, sign in as an admin, edit this page and save it. Each later save creates another version. To see different account names in the history, make edits while signed in to different DokuWiki accounts. DokuWiki records those accounts; GitHub or terminal Git identities are separate.
+
+Open the **Versions** tab to see saved versions, with the newest at the top. The list will be short until the page has been edited and saved.
 
 ===== Compare =====
 
-Choose two versions to compare them. Added text is shown in green, deleted text in red.
+Select two saved versions to compare them. Added text is shown in green, deleted text in red.
 
 ===== Revert =====
 
-A logged-in admin sees the link **Revert to the previous version** under the Versions tab. It restores the version saved before the current one. The version that is replaced stays in the list, so nothing is lost.
+The **Revert to the previous version** link appears for admins when an older saved version exists. It restores the previous version as a new save, so the existing history is retained.
 
 ===== Source =====
 
-The **Source** tab shows the raw text of an article. This is the text you edit.
+The **Source** tab shows the raw wiki text that you edit.
