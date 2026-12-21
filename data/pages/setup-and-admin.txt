@@ -41,4 +41,4 @@ For a live host, do not enable first-admin setup publicly. Create the account lo
   - Choose **Print** on an article to print that article.
   - Choose **Create Publication** on an article or the home page to make an A4 publication from selected articles.
   - Use the browser's print dialog to print the result or save it as a PDF. For design changes, see the README section **Change the look (CSS and fonts)**.
-  - Choose **Build static site** in the admin panel or admin bar to export a read-only site for visitors.
+  - Choose **Build static site** in the admin panel or admin bar. Your browser downloads a ZIP of the read-only site. Extract the ZIP and upload the extracted files to a static host. The wiki server needs PHP's ZIP extension enabled.
