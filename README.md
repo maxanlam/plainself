@@ -201,6 +201,23 @@ This is a starting checklist, not a complete audit. Check the actual deployed pr
 
 Do not assume the rules work just because they worked on another host. Some providers block private paths by default; a self-managed Apache server, such as a Raspberry Pi, may not. If a test shows file contents, a directory listing or a normal page, do not publish the site until access is denied. Apache reads `.htaccess` only when overrides are enabled for the project's actual filesystem directory. The root `.htaccess` in this project requires that support.
 
+On Debian-based hosts such as Raspberry Pi OS, Apache usually runs as `www-data`. If DokuWiki reports that its `data/pages` directory is missing or not accessible/writable, the directory may exist but have unsuitable filesystem permissions. Check the actual path and whether Apache can read and write it:
+
+```bash
+namei -l /var/www/html/data/pages
+sudo -u www-data sh -c 'test -r /var/www/html/data/pages && echo readable || echo NOT-readable; test -w /var/www/html/data/pages && echo writable || echo NOT-writable'
+```
+
+If needed, grant access to the project's `data/` directory only; adjust the path if the project is in a subfolder. Do not use `chmod 777`:
+
+```bash
+sudo chown -R www-data:www-data /var/www/html/data
+sudo find /var/www/html/data -type d -exec chmod 750 {} +
+sudo find /var/www/html/data -type f -exec chmod 640 {} +
+```
+
+These are filesystem permissions: they let DokuWiki run as `www-data` and do not by themselves block visitors from requesting files over HTTP. Once the wiki loads, test direct URLs separately and configure Apache's web-access rules below. Conversely, an Apache `403 Forbidden` rule blocks browser requests but does not prevent PHP from accessing files on disk.
+
 For Apache, add a project-specific block to the active virtual-host configuration or Apache configuration (not to `.htaccess`), using the absolute filesystem path where the project files were uploaded:
 
 ```apache
