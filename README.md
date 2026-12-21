@@ -1,19 +1,19 @@
-# Plain Self
+# plainself
 
-Plain Self is a lightweight, self-publishing CMS built on DokuWiki. It combines DokuWiki's file-based wiki engine (article editing with familiar wiki markup syntax, user accounts, access controls, internal cross-referencing, media management and version history) with a publication-oriented reading experience, to host simple hybrid publications on your webserver.  With the custom built admin panel, Administrators get a better oversight, do edit, manage or reorder articles and media. Paged.js turns selected articles into browser-paginated, print-ready publications.
+plainself is a lightweight, self-publishing CMS built on DokuWiki. It combines DokuWiki's file-based wiki engine (article editing with familiar wiki markup syntax, user accounts, access controls, internal cross-referencing, media management and version history) with a publication-oriented reading experience, to host simple hybrid publications on your webserver.  With the custom built admin panel, Administrators get a better oversight, do edit, manage or reorder articles and media. Paged.js turns selected articles into browser-paginated, print-ready publications.
 
 Articles and media are stored as files, so no database is required. PHP runs the CMS on the web host; once installed, the entire system is accessed and managed through a web browser.
 
-> **Important:** Sharing the project files is not the same as running Plain Self. The editable website needs a web host that supports PHP.
+> **Important:** Sharing the project files is not the same as running plainself. The editable website needs a web host that supports PHP.
 
 > **For non-technical readers:** You can write, organize and publish articles in a browser; you do not need to code for everyday use. A technical helper may be needed to set up the website and hosting.
 
 ## Choose how to publish
 
-You can publish Plain Self in two ways. You write and manage articles in the PHP-based wiki either way; the difference is what runs on the public server.
+You can publish plainself in two ways. You write and manage articles in the PHP-based wiki either way; the difference is what runs on the public server.
 
 - **Static site (recommended if visitors only need to read):** Build an export and upload only `public/`. It contains the public pages, styles, media and paginated publication, but no PHP, login or admin area. This reduces what must run on the public host. You edit the wiki separately and rebuild the export when content changes.
-- **Live PHP site:** Run the wiki on a PHP host so visitors can read online and admins can edit there. This keeps editing and publishing online, but requires HTTPS, server protections, updates and backups.
+- **Live PHP site:** Run the wiki on a PHP host so visitors can read online and admins can edit there. This keeps editing and publishing online, but a bit more security attention, HTTPS, server protections, updates and backups.
 
 ## What you can do
 
@@ -42,7 +42,7 @@ You can publish Plain Self in two ways. You write and manage articles in the PHP
 
 ## Why use a wiki engine?
 
-Plain Self uses DokuWiki because its content is a collection of linked articles that people edit and reorganize over time. A wiki engine already provides the editor, links, media manager, access controls and revision history a publishing CMS needs. Plain Self can build on those established features instead of recreating them.
+A wiki engine is ideal because it is built around interconnected content can evolve over time. As a lightweight wiki software, DokuWiki already provides editing, linking, media management, access control, and revision history, so saving me from having to build these features from scratch.
 
 DokuWiki provides:
 
@@ -50,19 +50,37 @@ DokuWiki provides:
 - **Links between articles:** readers can follow related topics through the publication.
 - **A history of changes:** admins can compare or restore earlier versions.
 - **Media and access controls:** admins manage uploads and decide who can edit.
-- **File-based storage:** pages, media and settings are stored as files, so no database server is needed.
+- **File-based storage:** pages, media, and settings are stored as files, so no separate database server is needed. Everything stays in the same project folder for you to host on a server.
 
-With Plain Self, I’ve turned these wiki features into an admin-managed CMS rather than an open-editing wiki. Visitors can read and browse articles through a publication-focused frontend, while signed-in admins use the editor to write, organize and publish. A trusted team can collaborate, review changes and restore earlier versions. Admins can manage content through the admin panel and use quick-access controls from the frontend. Editing is limited to signed-in admins, helping prevent anonymous vandalism.
+With plainself, I’ve turned these wiki features into an admin-managed CMS. Visitors can read and browse articles through a publication-focused frontend, while signed-in admins use the editor to write, organize and publish. A trusted team can collaborate, review changes and restore earlier versions. Admins can manage content through a custom made admin panel and use quick-access controls from the frontend. Editing is limited to signed-in admins, to prevent anonymous vandalism.
+
+### How plainself differs from standard DokuWiki
+
+Again, DokuWiki remains the engine for accounts, access rules, editing, media and version history. plainself adds a publication-focused reader, article ordering, a combined article overview in the admin panel and the Paged.js publication workflow. The custom additions live mainly in `lib/tpl/plainself/`, `wikiadmin/setup.php` and `publication.php`.
+
+The included DokuWiki version is listed in `VERSION` as `2026-07-14d` (“Mort”). This repository does include a separate DokuWiki README, now named `dokuwiki_README` in root; this `README.md` explains plainself. See the [DokuWiki manual](https://www.dokuwiki.org/manual) for upstream documentation.
 
 ## Things to note regarding PHP
 
-DokuWiki is written in PHP, so the live, editable website needs a PHP host. PHP handles signing in, editing articles, managing media and checking permissions. A static HTML host can display exported pages, but cannot provide those live features.
+DokuWiki is written in PHP, so the live, editable website needs a PHP host. PHP handles signing in, editing articles, managing media and checking permissions. A static HTML host can display exported pages, but it is not able provide those live features.
 
-PHP is widely supported by inexpensive web hosts and can also run on a small computer such as a Raspberry Pi. With DokuWiki's file-based storage, you do not need a separate database server, which can make a small site quicker and cheaper to set up. A public PHP site still needs routine care: updates, HTTPS, protected files and backups.
+PHP is quick and easy to install, widely supported by inexpensive web hosts and can also run on a small computer or home serves, such as a Raspberry Pi. Of course in the recent news we've also heard about PHP flaws. So, like I mentioned before, keep in mind that a public PHP site still needs routine care, maintaining updates, ensuring HTTPS, protected files and backups.
 
 ## Why Paged.js?
+**[Paged.js](https://pagedjs.org/) is a JavaScript library that can format web content into pages for printing. This means you can create and design printed publications using only web technologies, without needing additional software. Read more about it here.:[Paged.js – About](https://pagedjs.org/en/about/) · [Getting Started](https://pagedjs.org/en/documentation/2-getting-started-with-paged.js/)
 
-Paged.js is a JavaScript library that lays out web content as pages for printing. Plain Self uses it to arrange selected articles into a paginated publication in the browser. Readers can preview the result, then print it or save it as a PDF using the browser's print dialog; the PDF is created in the browser, not on the server. Plain Self bundles the library, so it runs locally without downloading it from an external service.
+
+I connected Paged.js with plainself. You can turn the entire wiki or selected articles into a paginated publication and preview the result and print it or save it as a PDF through the browser's print dialog. 
+
+### How Paged.js works here
+
+The root `publication.php` loads `lib/tpl/plainself/pages/publication.php`. That page renders each selected, readable DokuWiki article as HTML inside its own `<article>`. It sets `window.PagedConfig.auto = true` before loading the local `paged.polyfill.js` file, which tells Paged.js to paginate the document automatically in the browser.
+
+The current `publication.css` sets A4 paper with 20 mm top/bottom and 18 mm left/right margins. It starts the cover and each article on new pages, keeps headings with the content that follows, and tries to avoid splitting paragraphs, lists, tables, images and other blocks. It is intentionally a small layout starting point; publication-specific fonts, text sizes, colors and spacing belong there. `interface.css` controls how those generated pages are arranged on screen.
+
+Paged.js lays out the HTML in the browser; it does not create a PDF on the server. Use the browser’s print dialog to print or save as PDF. The library is bundled locally, so it does not need an internet connection at runtime. See the [Paged.js documentation](https://pagedjs.org/documentation/) for its page-layout features. Keep `lib/tpl/plainself/publication/LICENSE.md` with the bundled library when updating or sharing it.
+
+The home page shows six articles per page; the media list shows 24 files per page. The values can be changed in `lib/tpl/plainself/main.php` and `lib/tpl/plainself/pages/media.php`.
 
 ## Prepare before setup
 
@@ -72,7 +90,7 @@ For the editable website, choose a host or Raspberry Pi that supports:
 - Apache with `.htaccess` support, or equivalent rules to protect private files;
 - HTTPS for any site reachable by other people.
 
-`ffmpeg` is optional and can provide media-duration information. Keep backups of your settings, articles and media.
+`ffmpeg` is optional and can provide additional media-information, such as duration. 
 
 ### Install PHP on your computer
 
@@ -87,7 +105,7 @@ After installation, `php -v` in a terminal should show PHP 8.1 or newer; `php -m
 
 ## Try it on your computer
 
-You need PHP 8.1 or newer. From the project folder, copy the empty account template once, then start the local test server. Do not run the copy command again after creating an account: it replaces the local account file.
+From the project folder, copy the empty account template once, then start the local test server. Do not run the copy command again after creating an account: it replaces the local account file.
 
 ```bash
 cp conf/users.auth.php.dist conf/users.auth.php
@@ -96,13 +114,13 @@ php -d upload_max_filesize=512M -d post_max_size=520M -d max_execution_time=300 
 
 Open `http://localhost:8000/` and follow the setup link to create the first admin account. Sign in at `http://localhost:8000/doku.php?do=login`; the admin panel is at `http://localhost:8000/admin.php`. Keep `router.php` in the command: it protects private folders on this test server. Press **Ctrl+C** in the terminal to stop it.
 
-> **For non-technical readers:** This server is only for testing on your own computer. If the terminal steps are unfamiliar, ask someone to set it up once; you can then use the site through your browser. Never use this test server as a public website.
+> **For non-technical readers:** This server is uses php localhost, so only for testing on your own computer. If the terminal steps are unfamiliar, ask someone to set it up once; you can then use the site through your browser. Never use this test server as a public website.
 
 ### Testing on a Raspberry Pi
 
 The `.htaccess` rule redirects HTTP whenever Apache reads the file and `mod_rewrite` is enabled; it does not check whether a certificate exists. On a Pi without HTTPS, the redirect still happens and the page may not load. Either configure HTTPS on the Pi, or comment out the HTTPS redirect block in the Pi's local copy of `.htaccess`. This is the block containing `RewriteCond %{HTTPS} !=on` and `RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]`; prefix each line in the block with `#`. Do not publish or commit this local-only change. A browser connecting to the Pi over Wi-Fi is not using `localhost`; use a throwaway password because HTTP does not encrypt logins.
 
-## Use Plain Self
+## Use plainself
 
 ### Articles and versions
 
@@ -139,7 +157,7 @@ Make design changes on a local copy, keep a backup and test them before publishi
 
 ### Modify the front end
 
-If you are comfortable with PHP, edit Plain Self's templates in `lib/tpl/plainself/` to change page structure or add elements. Useful starting points include:
+If you are comfortable with PHP, edit plainself's templates in `lib/tpl/plainself/` to change page structure or add elements. The important frontend templates are:
 
 - `lib/tpl/plainself/main.php` for the reader layout, article views and tabs;
 - `lib/tpl/plainself/pages/media.php` and `lib/tpl/plainself/pages/media-detail.php` for media pages;
@@ -157,29 +175,9 @@ The exporter copies only assets explicitly listed in `bin/plainself-export.php`.
 
 ## Publish your site
 
-### Static export
-
-While signed in as an admin, choose **Build static site** in the dashboard or the frontend admin bar. This creates a read-only copy in `public/` and replaces any previous export there. Only pages and media that anonymous visitors are allowed to read are included.
-
-You can also build it from the project folder:
-
-```bash
-php bin/plainself-export.php
-```
-
-Upload only the contents of `public/` to a static web host; that host does not need PHP. The export includes article pages, media, styles, the paginated publication and local fonts. It does not include editing, login, search or page history. Rebuild the static site after changing articles or design.
-
-To preview the export on your computer:
-
-```bash
-php -S localhost:8080 -t public
-```
-
-This preview server is for local testing only.
-
 ### Live PHP site
 
-Plain Self uses DokuWiki's core security model; it is not a security-hardened fork. Public reading is allowed, editing is restricted to signed-in admins, and public registration and password reset are disabled. The custom Plain Self templates, admin actions and publication code also need to be maintained. Actual security depends on software versions and server configuration.
+plainself uses DokuWiki's core security model; it is not a security-hardened fork. Public reading is allowed, editing is restricted to signed-in admins, and public registration and password reset are disabled. The custom plainself templates, admin actions and publication code also need to be maintained. Actual security depends on software versions and server configuration.
 
 The login limiter blocks further attempts from a client IP for 15 minutes after 10 failed login attempts within 15 minutes. A successful login clears that IP's counter. It stores a SHA-256 hash of the client IP and recent attempt counts under `data/meta/`; expired entries are removed during later login attempts. The limit is per IP, so people sharing a network may share the limit. If the site is behind a reverse proxy, configure DokuWiki's trusted proxy settings correctly; otherwise the limiter may see the proxy address instead of each visitor's address. This is an extra safeguard, not a replacement for strong passwords, HTTPS or server-level protection.
 
@@ -208,13 +206,26 @@ The account file contains account details and password hashes, not plaintext pas
 
 Keep PHP, DokuWiki and the host updated. Before updating, back up `conf/`, `data/` and uploaded media. When replacing DokuWiki core files, keep your data and `lib/tpl/plainself/`, then check the home page, an article and the admin panel.
 
-Plain Self includes and modifies DokuWiki, licensed under GPL version 2; retain the root `COPYING` file and existing notices. The bundled Paged.js library is MIT-licensed; retain `lib/tpl/plainself/publication/LICENSE.md`. Your own articles and media are separate from the software licenses.
+plainself includes and modifies DokuWiki, licensed under GPL version 2; retain the root `COPYING` file and existing notices. The bundled Paged.js library is MIT-licensed; retain `lib/tpl/plainself/publication/LICENSE.md`. Your own articles and media are separate from the software licenses.
 
-## How Plain Self differs from standard DokuWiki
 
-DokuWiki remains the engine for accounts, access rules, editing, media and version history. Plain Self adds a publication-focused reader, article ordering, a combined article overview in the admin panel and the Paged.js publication workflow. The custom additions live mainly in `lib/tpl/plainself/`, `wikiadmin/setup.php` and `publication.php`.
+### Static export
 
-The included DokuWiki version is listed in `VERSION` as `2026-07-14d` (“Mort”). This repository does include a separate DokuWiki README, now named `dokuwiki_README` in root; this `README.md` explains Plain Self. See the [DokuWiki manual](https://www.dokuwiki.org/manual) for upstream documentation.
+If you are unsure about hostign a php based publication you can also export it as a static site. While signed in as an admin, choose **Build static site** in the dashboard or the frontend admin bar. This creates a read-only copy in `public/` and replaces any previous export there. Only pages and media that anonymous visitors are allowed to read are included.
+
+You can also build it from the project folder:
+
+```bash
+php bin/plainself-export.php
+```
+
+Upload only the contents of `public/` to a static web host; that host does not need PHP. The export includes article pages, media, styles, the paginated publication and local fonts. It does not include editing, login, search or page history. Rebuild the static site after changing articles or design.
+
+To preview the export on your computer:
+
+```bash
+php -S localhost:8080 -t public
+```
 
 ### Technical notes for maintainers
 
@@ -233,19 +244,10 @@ The public reader, admin panel and Paged.js publication use separate stylesheets
 
 The publication page loads `publication.css` and `interface.css`; it does not load the reader’s `style.css`. If article text looks right on screen but wrong in a publication, add or adjust the rules in `publication.css`.
 
-#### How Paged.js works
-
-The root `publication.php` loads `lib/tpl/plainself/pages/publication.php`. That page renders each selected, readable DokuWiki article as HTML inside its own `<article>`. It sets `window.PagedConfig.auto = true` before loading the local `paged.polyfill.js` file, which tells Paged.js to paginate the document automatically in the browser.
-
-The current `publication.css` sets A4 paper with 20 mm top/bottom and 18 mm left/right margins. It starts the cover and each article on new pages, keeps headings with the content that follows, and tries to avoid splitting paragraphs, lists, tables, images and other blocks. It is intentionally a small layout starting point; publication-specific fonts, text sizes, colors and spacing belong there. `interface.css` controls how those generated pages are arranged on screen.
-
-Paged.js lays out the HTML in the browser; it does not create a PDF on the server. Use the browser’s print dialog to print or save as PDF. The library is bundled locally, so it does not need an internet connection at runtime. See the [Paged.js documentation](https://pagedjs.org/documentation/) for its page-layout features. Keep `lib/tpl/plainself/publication/LICENSE.md` with the bundled library when updating or sharing it.
-
-The home page shows six articles per page; the media list shows 24 files per page. The values can be changed in `lib/tpl/plainself/main.php` and `lib/tpl/plainself/pages/media.php`.
 
 #### Login rate-limit plugin
 
-`lib/plugins/plainselfratelimit/` is a custom Plain Self DokuWiki action plugin, not a third-party dependency or a change to DokuWiki core. `action.php` hooks into `AUTH_LOGIN_CHECK` to count failed logins and block further attempts from that client IP; `plugin.info.txt` registers the plugin, and `lang/en/lang.php` contains its user-facing message. The limit and lockout duration are set by `MAX_ATTEMPTS` and `WINDOW_SECONDS` in `action.php`.
+`lib/plugins/plainselfratelimit/` is a custom plainself DokuWiki action plugin, not a third-party dependency or a change to DokuWiki core. `action.php` hooks into `AUTH_LOGIN_CHECK` to count failed logins and block further attempts from that client IP; `plugin.info.txt` registers the plugin, and `lang/en/lang.php` contains its user-facing message. The limit and lockout duration are set by `MAX_ATTEMPTS` and `WINDOW_SECONDS` in `action.php`.
 
 The plugin stores hashed client-IP identifiers and attempt state in `data/meta/plainself_login_rate_limit.json`. Keep `data/` protected and writable by PHP. Client IP detection follows DokuWiki's proxy settings, so only configure trusted proxies that you control; otherwise visitors may share a proxy's limit.
 
