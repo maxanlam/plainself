@@ -185,16 +185,49 @@ The login limiter blocks further attempts from a client IP for 15 minutes after 
 2. Create the first admin account locally using the steps above, then transfer `conf/users.auth.php` securely to the host. Do not enable first-admin setup on a public server.
 3. Activate HTTPS with your provider. The Apache `.htaccess` redirects HTTP to HTTPS if Apache reads it and `mod_rewrite` is enabled. If HTTPS ends at a reverse proxy, comment out the Apache redirect block and configure the redirect at the proxy.
 4. Visit the site's `http://` address and confirm it redirects to `https://`.
-5. Test these addresses on the real host. Each private address must show **403 Forbidden** or **404 Not Found**:
+5. After the first admin account exists, uncomment the `RedirectMatch 403 ^/wikiadmin/setup\.php$` rule in the root `.htaccess` to block the first-admin setup page.
+6. Test these addresses on the real host. Each private address must show **403 Forbidden** or **404 Not Found**:
 
    - `https://your-site/conf/users.auth.php`
+   - `https://your-site/conf/local.php`
    - `https://your-site/data/pages/start.txt`
    - `https://your-site/bin/`
    - `https://your-site/inc/`
    - `https://your-site/vendor/`
+   - `https://your-site/install.php`
    - `https://your-site/wikiadmin/setup.php`
 
-If a private address shows file contents, a directory listing or a normal page, do not publish the site. Ask the host to add access-deny rules. `.htaccess` works only if Apache reads it; Nginx and some providers need equivalent server settings.
+This is a starting checklist, not a complete audit. Check the actual deployed project for every sensitive folder and file, including account/configuration files, page and media storage, backups, logs, setup tools and version-control files. Test their direct URLs using the correct site prefix: an installation inside `/plainself/` has different URLs from one placed directly in the web root. A denied folder listing is not enough; test a known file inside each sensitive folder too.
+
+Do not assume the rules work just because they worked on another host. Some providers block private paths by default; a self-managed Apache server, such as a Raspberry Pi, may not. If a test shows file contents, a directory listing or a normal page, do not publish the site until access is denied. Apache reads `.htaccess` only when overrides are enabled for the project's actual filesystem directory. The root `.htaccess` in this project requires that support.
+
+For Apache, add a project-specific block to the active virtual-host configuration or Apache configuration (not to `.htaccess`), using the absolute filesystem path where the project files were uploaded:
+
+```apache
+<Directory "/var/www/html">
+    AllowOverride All
+    Require all granted
+</Directory>
+```
+
+Replace `/var/www/html` with the directory containing the project files. For example, use `/var/www/html/plainself` if the project is installed in that subfolder. Keep the existing `.htaccess` files in place. Check and reload Apache after changing its configuration:
+
+```bash
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+Only reload if the configuration test reports `Syntax OK`. Then repeat the URL checks above. If you cannot enable `.htaccess`, configure equivalent deny rules in the Apache virtual host instead. For Nginx or another server, use its equivalent access rules.
+
+For example, if the project files are directly in `/var/www/html` and you need explicit Apache rules to deny the sensitive directories, add this to the active virtual host or Apache configuration:
+
+```apache
+<DirectoryMatch "^/var/www/html/(conf|data|inc|bin|vendor|\.git|\.svn|\.hg)(/|$)">
+    Require all denied
+</DirectoryMatch>
+```
+
+Change the filesystem path prefix to match the actual project location; for `/var/www/html/plainself`, use `/var/www/html/plainself/` before the directory names. This rule protects those directories from direct HTTP requests, but does not block sensitive individual files such as `install.php` or `.git/config`. Keep testing those file URLs too, and add equivalent file-deny rules if needed. PHP can still read and write the directories through the filesystem, so keep the DokuWiki data-directory permissions correct.
 
 Custom actions that change content or settings must remain restricted to admins and validate DokuWiki's security token (CSRF protection). Do not apply a blanket rate limit to every POST request: uploads and article edits can be large or frequent. Keep server-side upload and request-size limits enabled.
 
