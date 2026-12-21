@@ -1,5 +1,5 @@
 # Plain Self
-
+test
 Plain Self is a lightweight, self-publishing CMS built on DokuWiki. It combines DokuWiki's file-based wiki engine (article editing with familiar wiki markup syntax, user accounts, access controls, internal cross-referencing, media management and version history) with a publication-oriented reading experience, to host simple hybrid publications on your webserver.  With the custom built admin panel, Administrators get a better oversight, do edit, manage or reorder articles and media. Paged.js turns selected articles into browser-paginated, print-ready publications.
 
 Articles and media are stored as files, so no database is required. PHP runs the CMS on the web host; once installed, the entire system is accessed and managed through a web browser.
