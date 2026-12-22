@@ -49,6 +49,7 @@ $cssLink = DOKU_BASE . 'lib/tpl/plainself/css/style.css';
     <?php if (auth_isadmin()) : ?><link rel="stylesheet" href="<?php echo DOKU_BASE ?>lib/tpl/plainself/css/admin-frontend.css" /><?php endif ?>
 </head>
 <body>
+    <?php include __DIR__ . '/../admin-frontend-header.php' ?>
     <a href="<?php echo DOKU_BASE ?>">
     <h1 class="publication-title">
         <?php echo hsc($publicationName) ?>

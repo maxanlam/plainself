@@ -133,8 +133,10 @@ if ($fragment) {
     <title>Media [<?php echo strip_tags($conf['title']) ?>]</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="stylesheet" href="<?php echo DOKU_BASE ?>lib/tpl/plainself/css/style.css" />
+    <?php if (auth_isadmin()) : ?><link rel="stylesheet" href="<?php echo DOKU_BASE ?>lib/tpl/plainself/css/admin-frontend.css" /><?php endif ?>
 </head>
 <body>
+<?php include __DIR__ . '/../admin-frontend-header.php' ?>
 <div class="wrap">
     <p><a href="<?php echo DOKU_BASE ?>doku.php?id=start"><?php echo hsc($conf['title']) ?></a></p>
     <?php media_render_list($media, $cur, $total, $pagerUrl) ?>

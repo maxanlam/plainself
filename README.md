@@ -177,6 +177,8 @@ The reader interactions are in `lib/tpl/plainself/js/plainself.js`, separate fro
 
 For an interaction on one page only, add the script link to that page's PHP template instead. The publication has its own `<head>` in `pages/publication.php`, so a script linked only from `main.php` will not run there.
 
+The shared frontend admin bar is rendered by `lib/tpl/plainself/admin-frontend-header.php`. Include that snippet in each reader template that should show the bar; keep its markup and admin-only behavior in the snippet rather than duplicating it. The main reader, full media list and media detail templates include it.
+
 The exporter copies only assets explicitly listed in `bin/plainself-export.php`. Its existing stylesheets and `js/plainself.js` are included when you rebuild; a new CSS or JS file is not. To include a new file in the static site, add it to the export's asset-copy list and link it in the generated HTML there. Test changes locally, keep a backup, and avoid editing DokuWiki core files or `lib/tpl/dokuwiki/`.
 
 ## Publish plainself
