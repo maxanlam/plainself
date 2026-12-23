@@ -349,9 +349,10 @@ $previous = ($isAdmin && $ACT == 'revisions')
                         >
 
                             <?php if ($cover) : ?>
-
+                                <!-- ['w' => 1200] is for image compression (feel free to change) -->
                                 <img
-                                    src="<?php echo ml($cover, ['w' => 400]) ?>"
+                            
+                                    src="<?php echo ml($cover, ['w' => 1200]) ?>"
                                     alt=""
                                 />
 
