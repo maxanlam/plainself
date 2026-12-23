@@ -17,9 +17,6 @@ $adminActive = function ($names) use ($ACT) {
     <a href="<?php echo DOKU_BASE ?>doku.php?do=media&amp;ns="<?php echo $adminActive(['media']) ?>>Media Manager</a>
 
 
-        <form id="newarticle" class="admin-bar-new" action="#">
-        <input type="text" id="newtitle" placeholder="New article title" autocomplete="off" required />
-        <button type="submit">Create new article</button>
     </form>
        <form
                     action="<?php echo DOKU_BASE ?>doku.php"

@@ -149,6 +149,9 @@ $isOverview = ($ACT === 'admin') && empty($_GET['page']);
 
                     <?php $articles = plainself_pagelist(); ?>
                     <h2>Articles (<?php echo count($articles) ?>)</h2>
+        <form id="newarticle" class="admin-bar-new" action="#">
+        <input type="text" id="newtitle" placeholder="New article title" autocomplete="off" required />
+        <button type="submit">Create new article</button>
                     <p>Drag rows or use Up and Down to set publication order. Use the other actions to edit, view versions, or delete an article.</p>
                     <?php if ($articles) : ?>
                     <form method="post" action="<?php echo DOKU_BASE ?>doku.php?do=admin" id="article-order-form">
